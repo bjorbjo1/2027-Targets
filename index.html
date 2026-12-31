@@ -51,7 +51,7 @@ footer { background: #082621; padding: 10px 20px calc(10px + env(safe-area-inset
 .detail { font-size: 14px; color: #b9d3c8; margin-top: 2px; }
 .warn .status { color: #ffb199; }
 .empty { display: grid; place-content: center; color: #9db8ad; font-size: 15px; }
-#camel.target { background: #0b302a; --accent: #8ccbff; }
+#desert.target { background: #0b302a; --accent: #8ccbff; }
 #t3 { background: #082621; }
 @media (max-height: 640px) { section { padding-block: 8px; } .target { gap: 4px; } .status { font-size: 15px; } .detail { font-size: 13px; margin: 0; } .count { font-size: 32px; } .add, .sub { height: 48px; } footer { padding-top: 6px; } #save { height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -60,7 +60,7 @@ footer { background: #082621; padding: 10px 20px calc(10px + env(safe-area-inset
 <body>
 <main>
   <section id="trainings" class="target"></section>
-  <section id="camel" class="target"></section>
+  <section id="desert" class="target"></section>
   <section id="t3" class="empty">Target 3</section>
   <footer><button id="save">Save</button></footer>
 </main>
@@ -84,14 +84,14 @@ const TARGETS = [
     },
   },
   {
-    id: 'camel', name: 'Camel days', one: 'camel day', target: 300,
+    id: 'desert', name: 'Desert days', one: 'desert day', target: 300,
     oncePerDay: true, // there can't be more than days so far
     text: {
-      rest: n => n + (n === 1 ? ' oasis stop' : ' oasis stops') + ' in the bank 🌴',
-      next: 'Next camel day by ',
-      hold: when => 'Camel mode ' + when + ' to stay on plan 🐪', holdDetail: 'The oasis is closed.',
-      single: when => 'Camel mode ' + when + ' to catch up 🐪', singleDetail: 'One camel day is enough.',
-      streak: n => n + ' camel days in a row to catch up 🐪',
+      rest: n => n + (n === 1 ? ' beach day' : ' beach days') + ' in the bank 🏖️',
+      next: 'Next desert day by ',
+      hold: when => 'Desert mode ' + when + ' to stay on plan 🏜️', holdDetail: 'The beach is closed.',
+      single: when => 'Desert mode ' + when + ' to catch up 🏜️', singleDetail: 'One desert day is enough.',
+      streak: n => n + ' desert days in a row to catch up 🏜️',
       streakDetail: when => 'The desert crossing starts ' + when + '.',
       unreachable: p => ['300 is beyond the horizon', 'You can still reach ' + (300 - p.missing + p.daysLeft) + '.'],
     },
