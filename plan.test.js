@@ -29,10 +29,10 @@ test('unreachable at one a day', () => {
   assert.equal(at(200, 350).state, 'unreachable');
 });
 
-test('advice is exact for every day and count', () => {
-  const ok = (n, d) => n >= required(d, 250, 365);
-  for (let today = 1; today <= 365; today++) for (let n = 0; n < 250; n++) for (const dt of [false, true]) {
-    const p = at(n, today, dt), s = dt ? today : today - 1;
+for (const target of [250, 300]) test('advice is exact for every day and count, target ' + target, () => {
+  const ok = (n, d) => n >= required(d, target, 365);
+  for (let today = 1; today <= 365; today++) for (let n = 0; n < target; n++) for (const dt of [false, true]) {
+    const p = plan({ done: n, target, days: 365, today, doneToday: dt }), s = dt ? today : today - 1;
     if (p.state === 'ahead') {
       assert.ok(ok(n, s + p.rest));
       assert.ok(!ok(n, s + p.rest + 1));
@@ -41,7 +41,7 @@ test('advice is exact for every day and count', () => {
       for (let k = 0; k < p.streak; k++) assert.ok(!ok(n + k, s + k));
     } else {
       assert.equal(p.state, 'unreachable');
-      assert.ok(n + (365 - s) < 250);
+      assert.ok(n + (365 - s) < target);
     }
   }
 });

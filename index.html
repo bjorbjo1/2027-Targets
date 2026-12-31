@@ -24,7 +24,7 @@ main {
   display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) auto;
 }
 section { padding: 14px 20px; min-height: 0; }
-#trainings { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.target { --accent: #ffc857; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .top { display: flex; align-items: center; justify-content: space-between; }
 h2 { font-size: 15px; font-weight: 600; color: #b9d3c8; }
 .count { font-size: 40px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -32,73 +32,82 @@ h2 { font-size: 15px; font-weight: 600; color: #b9d3c8; }
 .actions { display: flex; align-items: center; gap: 8px; }
 button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-#add, #sub { height: 60px; border-radius: 16px; font-size: 28px; font-weight: 700; }
-#add { width: 84px; background: #ffc857; color: #23200f; }
-#sub { width: 64px; background: #ffffff1f; color: #f1f7f3; }
-#add:active, #sub:active { transform: scale(.95); }
+.add, .sub { height: 60px; border-radius: 16px; font-size: 28px; font-weight: 700; }
+.add { width: 84px; background: var(--accent); color: #23200f; }
+.sub { width: 64px; background: #ffffff1f; color: #f1f7f3; }
+.add:active, .sub:active { transform: scale(.95); }
 button:disabled { opacity: .35; }
 footer { background: #082621; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
 #save { width: 100%; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
 #save:disabled { opacity: 1; background: #ffffff14; color: #9db8ad; }
-.row { display: grid; grid-template-columns: 74px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
+.row { display: grid; grid-template-columns: 80px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
 .row + .row { margin-top: 6px; }
 .row b { text-align: right; font-variant-numeric: tabular-nums; }
 .bar { height: 10px; border-radius: 5px; background: #ffffff24; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .3s; }
-#yearBar { background: #a9c4ba; }
-#doneBar { background: #ffc857; }
-#status { font-size: 17px; font-weight: 600; line-height: 1.25; }
-#detail { font-size: 14px; color: #b9d3c8; margin-top: 2px; }
-.warn #status { color: #ffb199; }
+.yearBar { background: #a9c4ba; }
+.doneBar { background: var(--accent); }
+.status { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.detail { font-size: 14px; color: #b9d3c8; margin-top: 2px; }
+.warn .status { color: #ffb199; }
 .empty { display: grid; place-content: center; color: #9db8ad; font-size: 15px; }
-#t2 { background: #0b302a; }
+#camel.target { background: #0b302a; --accent: #8ccbff; }
 #t3 { background: #082621; }
-@media (max-height: 640px) { section { padding-block: 8px; } #trainings { gap: 4px; } #status { font-size: 15px; } #detail { font-size: 13px; margin: 0; } .count { font-size: 32px; } #add, #sub { height: 48px; } footer { padding-top: 6px; } #save { height: 44px; } }
+@media (max-height: 640px) { section { padding-block: 8px; } .target { gap: 4px; } .status { font-size: 15px; } .detail { font-size: 13px; margin: 0; } .count { font-size: 32px; } .add, .sub { height: 48px; } footer { padding-top: 6px; } #save { height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <section id="trainings" aria-label="Trainings">
-    <div class="top">
-      <div>
-        <h2>Trainings</h2>
-        <div class="count"><span id="count">0</span> <small>/ <span id="target"></span></small></div>
-      </div>
-      <div class="actions">
-        <button id="sub" aria-label="Remove one training">−1</button>
-        <button id="add" aria-label="Add one training">+1</button>
-      </div>
-    </div>
-    <div>
-      <div class="row"><span>Year</span><div class="bar"><i id="yearBar"></i></div><b id="yearPct"></b></div>
-      <div class="row"><span>Trainings</span><div class="bar"><i id="doneBar"></i></div><b id="donePct"></b></div>
-    </div>
-    <div aria-live="polite">
-      <div id="status"></div>
-      <div id="detail"></div>
-    </div>
-  </section>
-  <section id="t2" class="empty">Target 2</section>
+  <section id="trainings" class="target"></section>
+  <section id="camel" class="target"></section>
   <section id="t3" class="empty">Target 3</section>
   <footer><button id="save">Save</button></footer>
 </main>
 <script src="plan.js"></script>
 <script>
-const YEAR = 2027, TARGET = 250, DAYS = Plan.daysInYear(YEAR);
+const YEAR = 2027, DAYS = Plan.daysInYear(YEAR);
 // Other apps on the same github.io address share this storage, hence the specific name.
 const KEY = '2027-targets';
 const $ = id => document.getElementById(id);
 
+const TARGETS = [
+  {
+    id: 'trainings', name: 'Trainings', one: 'training', target: 250,
+    text: {
+      rest: n => 'You can rest ' + days(n),
+      next: 'Next training by ',
+      hold: when => 'Train ' + when + ' to stay on plan', holdDetail: 'No rest days to spare.',
+      single: when => 'Train ' + when + ' to get back on plan', singleDetail: 'One training is enough.',
+      streak: n => 'Train ' + days(n) + ' in a row to catch up',
+      unreachable: p => ['One a day is no longer enough', p.missing + ' trainings left in ' + days(p.daysLeft) + '.'],
+    },
+  },
+  {
+    id: 'camel', name: 'Camel days', one: 'camel day', target: 300,
+    oncePerDay: true, // there can't be more than days so far
+    text: {
+      rest: n => n + (n === 1 ? ' oasis stop' : ' oasis stops') + ' in the bank 🌴',
+      next: 'Next camel day by ',
+      hold: when => 'Camel mode ' + when + ' to stay on plan 🐪', holdDetail: 'The oasis is closed.',
+      single: when => 'Camel mode ' + when + ' to catch up 🐪', singleDetail: 'One camel day is enough.',
+      streak: n => n + ' camel days in a row to catch up 🐪',
+      streakDetail: when => 'The desert crossing starts ' + when + '.',
+      unreachable: p => ['300 is beyond the horizon', 'You can still reach ' + (300 - p.missing + p.daysLeft) + '.'],
+    },
+  },
+];
+
+// Each target is stored as a list of the dates it was logged on.
 function load() {
   const raw = localStorage.getItem(KEY);
-  if (!raw) return { trainings: [] };
-  try {
-    const d = JSON.parse(raw);
-    if (Array.isArray(d.trainings)) return d;
-  } catch {}
-  localStorage.setItem(KEY + '-damaged', raw); // never silently discard data
-  return { trainings: [] };
+  let d = {};
+  if (raw) {
+    try { d = JSON.parse(raw) || {}; }
+    catch { localStorage.setItem(KEY + '-damaged', raw); } // never silently discard data
+  }
+  for (const t of TARGETS) if (!Array.isArray(d[t.id])) d[t.id] = [];
+  return d;
 }
 
 function save(data) {
@@ -110,46 +119,72 @@ const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => Strin
 const days = n => n + (n === 1 ? ' day' : ' days');
 const dateOf = n => new Date(YEAR, 0, n).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-function message(p, doneToday) {
+function message(t, p, doneToday) {
   const when = doneToday ? 'tomorrow' : 'today';
   switch (p.state) {
-    case 'complete': return ['Target reached!', 'All ' + TARGET + ' trainings done.'];
-    case 'before': return ['Starts in ' + days(p.startsIn), 'You can log trainings from 1 January ' + YEAR + '.'];
+    case 'complete': return ['Target reached!', 'All ' + t.target + ' ' + t.name.toLowerCase() + ' done.'];
+    case 'before': return ['Starts in ' + days(p.startsIn), 'You can log from 1 January ' + YEAR + '.'];
     case 'over': return [YEAR + ' is over', p.missing + ' short of the target.'];
     case 'ahead': return p.rest === 0
-      ? ['Train ' + when + ' to stay on plan', 'No rest days to spare.']
-      : ['You can rest ' + days(p.rest), 'Next training by ' + dateOf(p.nextBy) + '.'];
+      ? [t.text.hold(when), t.text.holdDetail]
+      : [t.text.rest(p.rest), t.text.next + dateOf(p.nextBy) + '.'];
     case 'behind': return p.streak === 1
-      ? ['Train ' + when + ' to get back on plan', 'One training is enough.']
-      : ['Train ' + days(p.streak) + ' in a row to catch up', 'Starting ' + when + '.'];
-    case 'unreachable': return ['One a day is no longer enough', p.missing + ' trainings left in ' + days(p.daysLeft) + '.'];
+      ? [t.text.single(when), t.text.singleDetail]
+      : [t.text.streak(p.streak), t.text.streakDetail ? t.text.streakDetail(when) : 'Starting ' + when + '.'];
+    case 'unreachable': return t.text.unreachable(p);
   }
 }
 
 // Changes are made to `draft` and only kept once Save is tapped.
 let draft = load(), saved = JSON.stringify(draft);
 
-function render() {
-  const list = draft.trainings, now = new Date();
+function build(t) {
+  const el = $(t.id);
+  el.setAttribute('aria-label', t.name);
+  el.innerHTML = `
+    <div class="top">
+      <div>
+        <h2>${t.name}</h2>
+        <div class="count"><span class="n"></span> <small>/ ${t.target}</small></div>
+      </div>
+      <div class="actions">
+        <button class="sub" aria-label="Remove one ${t.one}">−1</button>
+        <button class="add" aria-label="Add one ${t.one}">+1</button>
+      </div>
+    </div>
+    <div>
+      <div class="row"><span>Year</span><div class="bar"><i class="yearBar"></i></div><b class="yearPct"></b></div>
+      <div class="row"><span>${t.name}</span><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
+    </div>
+    <div aria-live="polite"><div class="status"></div><div class="detail"></div></div>`;
+  el.querySelector('.add').onclick = () => { draft[t.id].push(iso(new Date())); render(); };
+  el.querySelector('.sub').onclick = () => { draft[t.id].pop(); render(); };
+}
+
+function renderTarget(t, now) {
+  const q = c => $(t.id).querySelector('.' + c);
+  const list = draft[t.id], today = Plan.dayOfYear(now, YEAR);
   const doneToday = list.includes(iso(now));
-  const p = Plan.plan({ done: list.length, target: TARGET, days: DAYS, today: Plan.dayOfYear(now, YEAR), doneToday });
-  $('count').textContent = list.length;
-  $('target').textContent = TARGET;
-  $('yearPct').textContent = p.yearPct.toFixed(1) + '%';
-  $('donePct').textContent = p.donePct.toFixed(1) + '%';
-  $('yearBar').style.width = p.yearPct + '%';
-  $('doneBar').style.width = Math.min(100, p.donePct) + '%';
-  [$('status').textContent, $('detail').textContent] = message(p, doneToday);
-  $('trainings').classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
-  $('add').disabled = p.state === 'before';
-  $('sub').disabled = !list.length;
+  const p = Plan.plan({ done: list.length, target: t.target, days: DAYS, today, doneToday });
+  q('n').textContent = list.length;
+  q('yearPct').textContent = p.yearPct.toFixed(1) + '%';
+  q('donePct').textContent = p.donePct.toFixed(1) + '%';
+  q('yearBar').style.width = p.yearPct + '%';
+  q('doneBar').style.width = Math.min(100, p.donePct) + '%';
+  [q('status').textContent, q('detail').textContent] = message(t, p, doneToday);
+  $(t.id).classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
+  q('add').disabled = today < 1 || (!!t.oncePerDay && list.length >= Math.min(today, DAYS));
+  q('sub').disabled = !list.length;
+}
+
+function render() {
+  const now = new Date();
+  for (const t of TARGETS) renderTarget(t, now);
   const changed = JSON.stringify(draft) !== saved;
   $('save').disabled = !changed;
   $('save').textContent = changed ? 'Save' : 'Saved';
 }
 
-$('add').onclick = () => { draft.trainings.push(iso(new Date())); render(); };
-$('sub').onclick = () => { draft.trainings.pop(); render(); };
 $('save').onclick = () => {
   if (save(draft)) saved = JSON.stringify(draft);
   render();
@@ -158,6 +193,7 @@ $('save').onclick = () => {
 // The app can stay open in the background overnight, so recalculate on return.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 setInterval(render, 60000);
+TARGETS.forEach(build);
 render();
 
 navigator.storage?.persist?.();

@@ -3,7 +3,8 @@
 A one-screen iPhone web app for tracking three targets in 2027. Data is stored only on the phone.
 
 - **Target 1:** 250 trainings in the year.
-- **Targets 2 and 3:** to be decided.
+- **Target 2:** 300 camel days in the year.
+- **Target 3:** to be decided.
 
 Pushing to `main` runs the tests and deploys to GitHub Pages (Settings → Pages → Source: GitHub Actions).
 Run the tests locally with `node --test`.
