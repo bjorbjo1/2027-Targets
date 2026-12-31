@@ -21,7 +21,7 @@ body {
 main {
   height: 100vh; height: 100dvh;
   padding-top: env(safe-area-inset-top);
-  display: grid; grid-template-rows: repeat(3, minmax(0, 1fr));
+  display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) auto;
 }
 section { padding: 14px 20px; min-height: 0; }
 #trainings { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
@@ -32,14 +32,14 @@ h2 { font-size: 15px; font-weight: 600; color: #b9d3c8; }
 .actions { display: flex; align-items: center; gap: 8px; }
 button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-#add {
-  width: 92px; height: 60px; border-radius: 16px;
-  background: #ffc857; color: #23200f; font-size: 28px; font-weight: 700;
-}
-#add:active { transform: scale(.95); }
-#add:disabled { opacity: .35; }
-#undo { background: none; color: #b9d3c8; font-size: 15px; padding: 12px 10px; }
-#undo[hidden] { display: none; }
+#add, #sub { height: 60px; border-radius: 16px; font-size: 28px; font-weight: 700; }
+#add { width: 84px; background: #ffc857; color: #23200f; }
+#sub { width: 64px; background: #ffffff1f; color: #f1f7f3; }
+#add:active, #sub:active { transform: scale(.95); }
+button:disabled { opacity: .35; }
+footer { background: #082621; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
+#save { width: 100%; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
+#save:disabled { opacity: 1; background: #ffffff14; color: #9db8ad; }
 .row { display: grid; grid-template-columns: 74px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
 .row + .row { margin-top: 6px; }
 .row b { text-align: right; font-variant-numeric: tabular-nums; }
@@ -52,8 +52,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .warn #status { color: #ffb199; }
 .empty { display: grid; place-content: center; color: #9db8ad; font-size: 15px; }
 #t2 { background: #0b302a; }
-#t3 { background: #082621; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-@media (max-height: 640px) { section { padding-block: 8px; } #trainings { gap: 4px; } #status { font-size: 15px; } }
+#t3 { background: #082621; }
+@media (max-height: 640px) { section { padding-block: 8px; } #trainings { gap: 4px; } #status { font-size: 15px; } #detail { font-size: 13px; margin: 0; } .count { font-size: 32px; } #add, #sub { height: 48px; } footer { padding-top: 6px; } #save { height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -66,7 +66,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
         <div class="count"><span id="count">0</span> <small>/ <span id="target"></span></small></div>
       </div>
       <div class="actions">
-        <button id="undo" hidden>Undo</button>
+        <button id="sub" aria-label="Remove one training">−1</button>
         <button id="add" aria-label="Add one training">+1</button>
       </div>
     </div>
@@ -81,6 +81,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   </section>
   <section id="t2" class="empty">Target 2</section>
   <section id="t3" class="empty">Target 3</section>
+  <footer><button id="save">Save</button></footer>
 </main>
 <script src="plan.js"></script>
 <script>
@@ -120,13 +121,16 @@ function message(p, doneToday) {
       : ['You can rest ' + days(p.rest), 'Next training by ' + dateOf(p.nextBy) + '.'];
     case 'behind': return p.streak === 1
       ? ['Train ' + when + ' to get back on plan', 'One training is enough.']
-      : ['Train ' + days(p.streak) + ' in a row to get back on plan', 'Starting ' + when + '.'];
+      : ['Train ' + days(p.streak) + ' in a row to catch up', 'Starting ' + when + '.'];
     case 'unreachable': return ['One a day is no longer enough', p.missing + ' trainings left in ' + days(p.daysLeft) + '.'];
   }
 }
 
+// Changes are made to `draft` and only kept once Save is tapped.
+let draft = load(), saved = JSON.stringify(draft);
+
 function render() {
-  const list = load().trainings, now = new Date();
+  const list = draft.trainings, now = new Date();
   const doneToday = list.includes(iso(now));
   const p = Plan.plan({ done: list.length, target: TARGET, days: DAYS, today: Plan.dayOfYear(now, YEAR), doneToday });
   $('count').textContent = list.length;
@@ -138,19 +142,17 @@ function render() {
   [$('status').textContent, $('detail').textContent] = message(p, doneToday);
   $('trainings').classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
   $('add').disabled = p.state === 'before';
-  $('undo').hidden = !list.length;
+  $('sub').disabled = !list.length;
+  const changed = JSON.stringify(draft) !== saved;
+  $('save').disabled = !changed;
+  $('save').textContent = changed ? 'Save' : 'Saved';
 }
 
-$('add').onclick = () => {
-  const d = load();
-  d.trainings.push(iso(new Date()));
-  save(d); render();
-};
-$('undo').onclick = () => {
-  const d = load();
-  if (!d.trainings.length || !confirm('Remove the last training?')) return;
-  d.trainings.pop();
-  save(d); render();
+$('add').onclick = () => { draft.trainings.push(iso(new Date())); render(); };
+$('sub').onclick = () => { draft.trainings.pop(); render(); };
+$('save').onclick = () => {
+  if (save(draft)) saved = JSON.stringify(draft);
+  render();
 };
 
 // The app can stay open in the background overnight, so recalculate on return.
