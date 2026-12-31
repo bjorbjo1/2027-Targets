@@ -29,7 +29,7 @@ test('unreachable at one a day', () => {
   assert.equal(at(200, 350).state, 'unreachable');
 });
 
-for (const target of [250, 300]) test('advice is exact for every day and count, target ' + target, () => {
+for (const target of [200, 250, 300]) test('advice is exact for every day and count, target ' + target, () => {
   const ok = (n, d) => n >= required(d, target, 365);
   for (let today = 1; today <= 365; today++) for (let n = 0; n < target; n++) for (const dt of [false, true]) {
     const p = plan({ done: n, target, days: 365, today, doneToday: dt }), s = dt ? today : today - 1;
