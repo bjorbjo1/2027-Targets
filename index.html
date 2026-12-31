@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2027">
+<meta name="theme-color" content="#0e3b34">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>2027 Targets</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, system-ui, sans-serif;
+  background: #0e3b34; color: #f1f7f3;
+  -webkit-text-size-adjust: 100%;
+}
+main {
+  height: 100vh; height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  display: grid; grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+section { padding: 14px 20px; min-height: 0; }
+#trainings { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+h2 { font-size: 15px; font-weight: 600; color: #b9d3c8; }
+.count { font-size: 40px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.count small { font-size: 18px; font-weight: 500; color: #b9d3c8; }
+.actions { display: flex; align-items: center; gap: 8px; }
+button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#add {
+  width: 92px; height: 60px; border-radius: 16px;
+  background: #ffc857; color: #23200f; font-size: 28px; font-weight: 700;
+}
+#add:active { transform: scale(.95); }
+#add:disabled { opacity: .35; }
+#undo { background: none; color: #b9d3c8; font-size: 15px; padding: 12px 10px; }
+#undo[hidden] { display: none; }
+.row { display: grid; grid-template-columns: 74px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
+.row + .row { margin-top: 6px; }
+.row b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; border-radius: 5px; background: #ffffff24; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .3s; }
+#yearBar { background: #a9c4ba; }
+#doneBar { background: #ffc857; }
+#status { font-size: 17px; font-weight: 600; line-height: 1.25; }
+#detail { font-size: 14px; color: #b9d3c8; margin-top: 2px; }
+.warn #status { color: #ffb199; }
+.empty { display: grid; place-content: center; color: #9db8ad; font-size: 15px; }
+#t2 { background: #0b302a; }
+#t3 { background: #082621; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+@media (max-height: 640px) { section { padding-block: 8px; } #trainings { gap: 4px; } #status { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="trainings" aria-label="Trainings">
+    <div class="top">
+      <div>
+        <h2>Trainings</h2>
+        <div class="count"><span id="count">0</span> <small>/ <span id="target"></span></small></div>
+      </div>
+      <div class="actions">
+        <button id="undo" hidden>Undo</button>
+        <button id="add" aria-label="Add one training">+1</button>
+      </div>
+    </div>
+    <div>
+      <div class="row"><span>Year</span><div class="bar"><i id="yearBar"></i></div><b id="yearPct"></b></div>
+      <div class="row"><span>Trainings</span><div class="bar"><i id="doneBar"></i></div><b id="donePct"></b></div>
+    </div>
+    <div aria-live="polite">
+      <div id="status"></div>
+      <div id="detail"></div>
+    </div>
+  </section>
+  <section id="t2" class="empty">Target 2</section>
+  <section id="t3" class="empty">Target 3</section>
+</main>
+<script src="plan.js"></script>
+<script>
+const YEAR = 2027, TARGET = 250, DAYS = Plan.daysInYear(YEAR);
+// Other apps on the same github.io address share this storage, hence the specific name.
+const KEY = '2027-targets';
+const $ = id => document.getElementById(id);
+
+function load() {
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return { trainings: [] };
+  try {
+    const d = JSON.parse(raw);
+    if (Array.isArray(d.trainings)) return d;
+  } catch {}
+  localStorage.setItem(KEY + '-damaged', raw); // never silently discard data
+  return { trainings: [] };
+}
+
+function save(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch { alert('Could not save on this phone. The change was not recorded.'); return false; }
+}
+
+const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+const days = n => n + (n === 1 ? ' day' : ' days');
+const dateOf = n => new Date(YEAR, 0, n).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function message(p, doneToday) {
+  const when = doneToday ? 'tomorrow' : 'today';
+  switch (p.state) {
+    case 'complete': return ['Target reached!', 'All ' + TARGET + ' trainings done.'];
+    case 'before': return ['Starts in ' + days(p.startsIn), 'You can log trainings from 1 January ' + YEAR + '.'];
+    case 'over': return [YEAR + ' is over', p.missing + ' short of the target.'];
+    case 'ahead': return p.rest === 0
+      ? ['Train ' + when + ' to stay on plan', 'No rest days to spare.']
+      : ['You can rest ' + days(p.rest), 'Next training by ' + dateOf(p.nextBy) + '.'];
+    case 'behind': return p.streak === 1
+      ? ['Train ' + when + ' to get back on plan', 'One training is enough.']
+      : ['Train ' + days(p.streak) + ' in a row to get back on plan', 'Starting ' + when + '.'];
+    case 'unreachable': return ['One a day is no longer enough', p.missing + ' trainings left in ' + days(p.daysLeft) + '.'];
+  }
+}
+
+function render() {
+  const list = load().trainings, now = new Date();
+  const doneToday = list.includes(iso(now));
+  const p = Plan.plan({ done: list.length, target: TARGET, days: DAYS, today: Plan.dayOfYear(now, YEAR), doneToday });
+  $('count').textContent = list.length;
+  $('target').textContent = TARGET;
+  $('yearPct').textContent = p.yearPct.toFixed(1) + '%';
+  $('donePct').textContent = p.donePct.toFixed(1) + '%';
+  $('yearBar').style.width = p.yearPct + '%';
+  $('doneBar').style.width = Math.min(100, p.donePct) + '%';
+  [$('status').textContent, $('detail').textContent] = message(p, doneToday);
+  $('trainings').classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
+  $('add').disabled = p.state === 'before';
+  $('undo').hidden = !list.length;
+}
+
+$('add').onclick = () => {
+  const d = load();
+  d.trainings.push(iso(new Date()));
+  save(d); render();
+};
+$('undo').onclick = () => {
+  const d = load();
+  if (!d.trainings.length || !confirm('Remove the last training?')) return;
+  d.trainings.pop();
+  save(d); render();
+};
+
+// The app can stay open in the background overnight, so recalculate on return.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+setInterval(render, 60000);
+render();
+
+navigator.storage?.persist?.();
+navigator.serviceWorker?.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
