@@ -37,21 +37,19 @@
     return out;
   }
 
-  // Runs of consecutive weeks that reached `goal` logs. The short weeks at the year's
-  // edges get a proportionally smaller goal. The week in progress can't break a run.
-  function weekStreaks(dates, today, goal, year) {
+  // Runs of consecutive weeks (Monday to Sunday) with at least one log.
+  // The week in progress can't break a run.
+  function weekStreaks(dates, today, year) {
     const weeks = group(dates.filter(d => d <= today), year).weeks.filter(w => w.start <= today);
-    const out = { current: 0, longest: 0, start: null, end: null, count: 0, goal };
+    const out = { current: 0, longest: 0, start: null, end: null, thisWeek: 0 };
     let run = 0;
     weeks.forEach((w, i) => {
-      const length = (Date.parse(w.end) - Date.parse(w.start)) / DAY + 1;
-      const need = Math.max(1, Math.round(goal * length / 7));
       const running = i === weeks.length - 1 && today <= w.end;
-      if (w.count >= need) {
+      if (w.count) {
         run++;
         if (run > out.longest) Object.assign(out, { longest: run, start: weeks[i - run + 1].start, end: w.end });
       } else if (!running) run = 0;
-      if (running) Object.assign(out, { count: w.count, goal: need });
+      if (running) out.thisWeek = w.count;
     });
     out.current = run;
     return out;

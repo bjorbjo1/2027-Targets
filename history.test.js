@@ -33,20 +33,15 @@ test('streaks', () => {
   assert.equal(streaks(['2027-03-27', '2027-03-28', '2027-03-29'], '2027-03-29').current, 3); // clocks change
 });
 
-test('week streaks', () => {
+test('week streaks need just one log a week', () => {
   const { weekStreaks } = require('./history.js');
-  const days = (from, n) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 86400000).toISOString().slice(0, 10));
-  const w = (d, today, goal = 5) => weekStreaks(d, today, goal, 2027);
-  // 1-3 Jan needs 2 of 5; then two full weeks of 5
-  const d = [...days('2027-01-01', 2), ...days('2027-01-04', 5), ...days('2027-01-11', 5)];
-  assert.deepEqual(w(d, '2027-01-17'), { current: 3, longest: 3, start: '2027-01-01', end: '2027-01-17', count: 5, goal: 5 });
+  const w = (d, today) => weekStreaks(d, today, 2027);
+  const d = ['2027-01-03', '2027-01-04', '2027-01-17', '2027-01-17']; // Sun, Mon, then Sunday of the next week
+  assert.deepEqual(w(d, '2027-01-17'), { current: 3, longest: 3, start: '2027-01-01', end: '2027-01-17', thisWeek: 2 });
   assert.equal(w(d, '2027-01-18').current, 3); // new week in progress, still alive
   assert.equal(w(d, '2027-01-24').current, 3); // last day of it
   assert.equal(w(d, '2027-01-25').current, 0); // that week was missed
   assert.equal(w(d, '2027-01-25').longest, 3);
-  assert.equal(w(days('2027-01-04', 4), '2027-01-11').current, 0); // one short
-  assert.equal(w(['2027-01-05', '2027-01-05'], '2027-01-12', 2).current, 1); // two on one day both count
   assert.equal(w(d, '2027-01-08').current, 2); // later logs are ignored
-  assert.deepEqual([w(d, '2027-01-02').goal, w([], '2027-12-31').goal], [2, 4]);
   assert.equal(w([], '2026-12-31').current, 0);
 });

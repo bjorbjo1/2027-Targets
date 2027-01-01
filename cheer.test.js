@@ -23,8 +23,9 @@ test('streaks', () => {
 test('never the same line twice running', () => {
   for (let i = 0; i < 50; i++) assert.notEqual(pick([c()], LINES.trainings[0]).text, LINES.trainings[0]);
 });
-test('week goals', () => {
-  assert.equal(pick([c({ weekHit: true, weeks: 1 })]).text, 'Trainings: week goal hit! ⚡');
-  assert.match(pick([c({ weekHit: true, weeks: 4, streak: 7 })]).text, /4 weeks in a row/);
-  assert.equal(pick([c({ weekHit: true, weeks: 4 })]).big, true);
+test('first log of a week extends the week streak', () => {
+  assert.equal(pick([c({ newWeek: true, weeks: 3 })]).text, 'Trainings: 3 weeks in a row! ⚡');
+  assert.equal(pick([c({ newWeek: true, weeks: 4 })]).big, true);
+  assert.ok(LINES.trainings.includes(pick([c({ newWeek: true, weeks: 1 })]).text));
+  assert.ok(LINES.trainings.includes(pick([c({ newWeek: false, weeks: 3 })]).text));
 });

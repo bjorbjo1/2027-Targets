@@ -9,7 +9,7 @@ A one-screen iPhone web app for tracking targets in 2027. Data is stored only on
 
 The day buttons at the bottom step to another date. Past days can be corrected and saved; future days are only a preview.
 The info icon on each panel opens its history by month and week, with current and longest streak.
-Trainings, Meditation and MD also have a week streak: weeks in a row with at least 5, 4 and 2 logs (`weekGoal`).
+Trainings, Meditation and MD also have a week streak: weeks in a row with at least one log.
 The ⋯ button saves a backup file and restores from one.
 
 Pushing to `main` runs the tests and deploys to GitHub Pages (Settings → Pages → Source: GitHub Actions).

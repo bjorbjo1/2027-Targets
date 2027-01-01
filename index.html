@@ -213,7 +213,7 @@ const $ = id => document.getElementById(id);
 
 const TARGETS = [
   {
-    id: 'trainings', name: 'Trainings', one: 'training', many: 'trainings', target: 250, weekGoal: 5,
+    id: 'trainings', name: 'Trainings', one: 'training', many: 'trainings', target: 250, weekStreak: true,
     text: {
       rest: n => 'You can rest ' + days(n),
       next: 'Next training by ',
@@ -237,7 +237,7 @@ const TARGETS = [
     },
   },
   {
-    id: 'meditation', name: 'Meditation', one: 'meditation day', many: 'meditation days', target: 200, weekGoal: 4,
+    id: 'meditation', name: 'Meditation', one: 'meditation day', many: 'meditation days', target: 200, weekStreak: true,
     oncePerDay: true,
     text: {
       rest: n => 'Your mind may wander ' + days(n) + ' 🐒',
@@ -250,7 +250,7 @@ const TARGETS = [
     },
   },
   // `simple` targets show the count and percentage, without a plan.
-  { id: 'md', name: 'MD', one: 'MD', target: 100, weekGoal: 2, simple: true },
+  { id: 'md', name: 'MD', one: 'MD', target: 100, weekStreak: true, simple: true },
   { id: 'under76', name: 'Days <76', one: 'day under 76', target: 100, simple: true, oncePerDay: true },
 ];
 
@@ -370,7 +370,7 @@ function renderTarget(t, now) {
   q('n').textContent = list.length;
   const run = Logs.streaks(list, day).current;
   q('streak').textContent = run > 1 ? '🔥 ' + run : '';
-  const wk = t.weekGoal ? Logs.weekStreaks(list, day, t.weekGoal, YEAR).current : 0;
+  const wk = t.weekStreak ? Logs.weekStreaks(list, day, YEAR).current : 0;
   q('weekStreak').textContent = wk > 1 ? '⚡ ' + wk + 'w' : '';
   q('info').setAttribute('aria-label', t.name + (run > 1 ? ', ' + run + ' day streak' : '') + (wk > 1 ? ', ' + wk + ' week streak' : '') + ': show history');
   if (t.simple) return;
@@ -457,12 +457,12 @@ function cheer(before) {
   const today = iso(new Date());
   const c = Cheer.pick(TARGETS.map(t => {
     const old = Logs.streaks(before[t.id], today), now = Logs.streaks(draft[t.id], today);
-    const weeks = l => Logs.weekStreaks(l, today, t.weekGoal, YEAR), w0 = t.weekGoal && weeks(before[t.id]), w1 = t.weekGoal && weeks(draft[t.id]);
+    const w0 = Logs.weekStreaks(before[t.id], today, YEAR), w1 = Logs.weekStreaks(draft[t.id], today, YEAR);
     return {
       id: t.id, name: t.name, target: t.target, before: before[t.id].length, after: draft[t.id].length, streak: now.current,
       // Only on the day an earlier streak is beaten, not each day the record grows.
       newRecord: old.longest >= 3 && now.longest > old.longest && now.start !== old.start,
-      weekHit: !!t.weekGoal && w0.count < w0.goal && w1.count >= w1.goal, weeks: w1 ? w1.current : 0,
+      newWeek: !!t.weekStreak && !w0.thisWeek && w1.thisWeek > 0, weeks: w1.current,
     };
   }), lastLine);
   if (!c) return;
@@ -550,14 +550,14 @@ function renderHistory(t) {
   $('tiles').innerHTML = [['This week', week.count], ['This month', month.count], ['Avg. a week', round(list.length / Math.max(1, day / 7))]]
     .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   const s = Logs.streaks(list, today);
-  const w = t.weekGoal && Logs.weekStreaks(list, today, t.weekGoal, YEAR);
+  const w = t.weekStreak && Logs.weekStreaks(list, today, YEAR);
   const tile = (icon, v, k, note) => `<div><b>${icon && icon + ' '}${v}</b>${k}<small>${note}</small></div>`;
   const wks = n => n + (n === 1 ? ' week' : ' weeks');
   $('streaks').innerHTML = [
     ['Current streak', s.current, s.current ? (list.includes(today) ? 'Logged today' : 'Log today to keep it') : 'Start one today'],
     ['Longest streak', s.longest, s.longest ? range({ start: s.start, end: s.end }) : ''],
   ].map(([k, v, note]) => tile(v > 1 ? '🔥' : '', days(v), k, note)).join('')
-    + (w ? tile(w.current > 1 ? '⚡' : '', wks(w.current), 'Week streak', `${w.count} of ${w.goal} this week`)
+    + (w ? tile(w.current > 1 ? '⚡' : '', wks(w.current), 'Week streak', w.thisWeek ? 'Logged this week' : w.current ? 'Log this week to keep it' : 'Start one this week')
       + tile(w.longest > 1 ? '⚡' : '', wks(w.longest), 'Longest week streak', w.longest ? range({ start: w.start, end: w.end }) : '') : '');
   const past = weeks.filter(p => p.start <= today).reverse();
   $('weekList').open = false;
