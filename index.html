@@ -86,6 +86,8 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 .info svg { width: 16px; height: 16px; flex: none; }
 .streak { font-size: 13px; font-weight: 700; color: #f1f7f3; white-space: nowrap; }
 .streak:empty { display: none; }
+.weekStreak { font-size: 13px; font-weight: 700; letter-spacing: 0; color: #f1f7f3; margin-left: 6px; white-space: nowrap; }
+.count { white-space: nowrap; }
 #fx { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
 #fx i { position: absolute; display: block; }
 #fx b { position: absolute; font-size: 26px; font-weight: 800; }
@@ -109,7 +111,8 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 #unsaved[hidden] { display: none; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
 .tiles div { background: #ffffff12; border-radius: 14px; padding: 10px; font-size: 13px; white-space: nowrap; color: #b9d3c8; }
-.tiles.two { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
+.tiles.two div { white-space: normal; }
 .tiles small { display: block; font-size: 12px; min-height: 16px; }
 .tiles b { display: block; font-size: 24px; line-height: 1.2; color: #f1f7f3; }
 .readout { font-size: 15px; color: #d3e4dc; margin-top: 2px; min-height: 21px; }
@@ -136,8 +139,9 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 #weekList thead th { color: #b9d3c8; font-size: 13px; }
 #weekList th:last-child, #weekList td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 350px) {
+  .target .status { font-size: 14px; white-space: nowrap; }
   .sub { width: 52px; } .add { width: 76px; }
-  .info { gap: 4px; } .info svg { width: 14px; height: 14px; } .streak { font-size: 12px; }
+  .info { gap: 4px; } .info svg { width: 14px; height: 14px; } .streak, .weekStreak { font-size: 12px; } .weekStreak { margin-left: 3px; }
   .axis b { font-size: 11px; font-weight: 600; }
   footer { gap: 8px; } #dayBack, #dayOn { width: 36px; } #day { width: 84px; font-size: 14px; } #day small { font-size: 11px; }
   #more { width: 36px; } #save { font-size: 16px; }
@@ -209,7 +213,7 @@ const $ = id => document.getElementById(id);
 
 const TARGETS = [
   {
-    id: 'trainings', name: 'Trainings', one: 'training', many: 'trainings', target: 250,
+    id: 'trainings', name: 'Trainings', one: 'training', many: 'trainings', target: 250, weekGoal: 5,
     text: {
       rest: n => 'You can rest ' + days(n),
       next: 'Next training by ',
@@ -233,7 +237,7 @@ const TARGETS = [
     },
   },
   {
-    id: 'meditation', name: 'Meditation', one: 'meditation day', many: 'meditation days', target: 200,
+    id: 'meditation', name: 'Meditation', one: 'meditation day', many: 'meditation days', target: 200, weekGoal: 4,
     oncePerDay: true,
     text: {
       rest: n => 'Your mind may wander ' + days(n) + ' 🐒',
@@ -246,7 +250,7 @@ const TARGETS = [
     },
   },
   // `simple` targets show the count and percentage, without a plan.
-  { id: 'md', name: 'MD', one: 'MD', target: 100, simple: true },
+  { id: 'md', name: 'MD', one: 'MD', target: 100, weekGoal: 2, simple: true },
   { id: 'under76', name: 'Days <76', one: 'day under 76', target: 100, simple: true, oncePerDay: true },
 ];
 
@@ -316,7 +320,7 @@ function build(t) {
   el.innerHTML = t.simple ? `
     <div>
       <h2>${info}</h2>
-      <div class="count" aria-live="polite"><span class="n"></span> <small>/ ${t.target}</small></div>
+      <div class="count" aria-live="polite"><span class="n"></span> <small>/ ${t.target}</small><span class="weekStreak"></span></div>
     </div>
     <div class="row"><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
     <div class="actions">
@@ -326,7 +330,7 @@ function build(t) {
     <div class="top">
       <div>
         <h2>${info}</h2>
-        <div class="count"><span class="n"></span> <small>/ ${t.target}</small></div>
+        <div class="count"><span class="n"></span> <small>/ ${t.target}</small><span class="weekStreak"></span></div>
       </div>
       <div class="actions">
         <button class="sub" aria-label="Remove one ${t.one}">−1</button>
@@ -366,7 +370,9 @@ function renderTarget(t, now) {
   q('n').textContent = list.length;
   const run = Logs.streaks(list, day).current;
   q('streak').textContent = run > 1 ? '🔥 ' + run : '';
-  q('info').setAttribute('aria-label', t.name + (run > 1 ? ', ' + run + ' day streak' : '') + ': show history');
+  const wk = t.weekGoal ? Logs.weekStreaks(list, day, t.weekGoal, YEAR).current : 0;
+  q('weekStreak').textContent = wk > 1 ? '⚡ ' + wk + 'w' : '';
+  q('info').setAttribute('aria-label', t.name + (run > 1 ? ', ' + run + ' day streak' : '') + (wk > 1 ? ', ' + wk + ' week streak' : '') + ': show history');
   if (t.simple) return;
 
   const doneToday = logged > 0;
@@ -451,10 +457,12 @@ function cheer(before) {
   const today = iso(new Date());
   const c = Cheer.pick(TARGETS.map(t => {
     const old = Logs.streaks(before[t.id], today), now = Logs.streaks(draft[t.id], today);
+    const weeks = l => Logs.weekStreaks(l, today, t.weekGoal, YEAR), w0 = t.weekGoal && weeks(before[t.id]), w1 = t.weekGoal && weeks(draft[t.id]);
     return {
       id: t.id, name: t.name, target: t.target, before: before[t.id].length, after: draft[t.id].length, streak: now.current,
       // Only on the day an earlier streak is beaten, not each day the record grows.
       newRecord: old.longest >= 3 && now.longest > old.longest && now.start !== old.start,
+      weekHit: !!t.weekGoal && w0.count < w0.goal && w1.count >= w1.goal, weeks: w1 ? w1.current : 0,
     };
   }), lastLine);
   if (!c) return;
@@ -542,10 +550,15 @@ function renderHistory(t) {
   $('tiles').innerHTML = [['This week', week.count], ['This month', month.count], ['Avg. a week', round(list.length / Math.max(1, day / 7))]]
     .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
   const s = Logs.streaks(list, today);
+  const w = t.weekGoal && Logs.weekStreaks(list, today, t.weekGoal, YEAR);
+  const tile = (icon, v, k, note) => `<div><b>${icon && icon + ' '}${v}</b>${k}<small>${note}</small></div>`;
+  const wks = n => n + (n === 1 ? ' week' : ' weeks');
   $('streaks').innerHTML = [
     ['Current streak', s.current, s.current ? (list.includes(today) ? 'Logged today' : 'Log today to keep it') : 'Start one today'],
     ['Longest streak', s.longest, s.longest ? range({ start: s.start, end: s.end }) : ''],
-  ].map(([k, v, note]) => `<div><b>${v > 1 ? '🔥 ' : ''}${days(v)}</b>${k}<small>${note}</small></div>`).join('');
+  ].map(([k, v, note]) => tile(v > 1 ? '🔥' : '', days(v), k, note)).join('')
+    + (w ? tile(w.current > 1 ? '⚡' : '', wks(w.current), 'Week streak', `${w.count} of ${w.goal} this week`)
+      + tile(w.longest > 1 ? '⚡' : '', wks(w.longest), 'Longest week streak', w.longest ? range({ start: w.start, end: w.end }) : '') : '');
   const past = weeks.filter(p => p.start <= today).reverse();
   $('weekList').open = false;
   $('weekList').querySelector('table').innerHTML = '<thead><tr><th>Week</th><th>Dates</th><th>Logged</th></tr></thead><tbody>'

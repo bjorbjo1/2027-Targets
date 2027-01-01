@@ -8,7 +8,7 @@
     under76: ['Right on target 🎯', 'Steady as she goes ⚓', 'Light on your feet 🪶', 'Keep that rhythm 🎶'],
   };
 
-  // changes: [{ id, name, target, before, after, streak, newRecord }]
+  // changes: [{ id, name, target, before, after, streak, newRecord, weekHit, weeks }]
   // Returns { text, big } for the most impressive thing that happened, or null if nothing was added.
   function pick(changes, last, random = Math.random) {
     const up = changes.filter(c => c.after > c.before);
@@ -22,6 +22,10 @@
     const byStreak = up.filter(c => c.streak >= 3).sort((a, b) => b.streak - a.streak);
     const record = byStreak.find(c => c.newRecord);
     if (record) return { big: true, text: `${record.name}: new record, ${record.streak} days in a row! 🔥` };
+    const week = up.filter(c => c.weekHit).sort((a, b) => b.weeks - a.weeks)[0];
+    if (week) return week.weeks > 1
+      ? { big: week.weeks % 4 === 0, text: `${week.name}: week goal hit, ${week.weeks} weeks in a row! ⚡` }
+      : { big: false, text: `${week.name}: week goal hit! ⚡` };
     const round = byStreak.find(c => c.streak === 3 || c.streak % 7 === 0);
     if (round) return { big: round.streak >= 7, text: `${round.name}: ${round.streak} days in a row 🔥` };
 
