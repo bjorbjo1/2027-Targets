@@ -41,7 +41,7 @@ button:disabled { opacity: .35; }
 .pair .target { padding-inline: 20px 14px; background: #061d19; }
 .pair .target + .target { padding-inline: 14px 20px; background: #0a2a25; }
 .pair h2 { white-space: nowrap; }
-.pct { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pair .row { grid-template-columns: 1fr 42px; }
 .pair .actions button { flex: 1; width: auto; }
 #md { --accent: #8fe3b0; }
 #under76 { --accent: #ff9ec4; }
@@ -73,7 +73,6 @@ footer { background: #041512; display: flex; align-items: stretch; gap: 10px; pa
   .target { gap: 2px; }
   h2 { font-size: 13px; line-height: 16px; }
   .count { font-size: 26px; } .count small { font-size: 15px; }
-  .pct { font-size: 24px; }
   .add, .sub { height: 40px; border-radius: 12px; font-size: 21px; }
   .row { font-size: 13px; line-height: 16px; } .row + .row { margin-top: 2px; } .bar { height: 8px; }
   .status { font-size: 15px; line-height: 18px; } .detail { font-size: 12px; line-height: 15px; margin: 0; }
@@ -145,7 +144,7 @@ const TARGETS = [
       unreachable: p => ['200 is beyond nirvana', 'You can still reach ' + (200 - p.missing + p.daysLeft) + '.'],
     },
   },
-  // `simple` targets only show the percentage done.
+  // `simple` targets show the count and percentage, without a plan.
   { id: 'md', name: 'MD', one: 'MD', target: 100, simple: true },
   { id: 'under76', name: 'Days <76', one: 'day under 76', target: 100, simple: true, oncePerDay: true },
 ];
@@ -211,8 +210,11 @@ function build(t) {
   el.setAttribute('aria-label', t.name);
   const name = t.name.replace('<', '&lt;');
   el.innerHTML = t.simple ? `
-    <div class="top"><h2>${name}</h2><div class="pct donePct" aria-live="polite"></div></div>
-    <div class="bar"><i class="doneBar"></i></div>
+    <div>
+      <h2>${name}</h2>
+      <div class="count" aria-live="polite"><span class="n"></span> <small>/ ${t.target}</small></div>
+    </div>
+    <div class="row"><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
     <div class="actions">
       <button class="sub" aria-label="Remove one ${t.one}">−1</button>
       <button class="add" aria-label="Add one ${t.one}">+1</button>
@@ -244,11 +246,11 @@ function renderTarget(t, now) {
   q('doneBar').style.width = Math.min(100, pct) + '%';
   q('add').disabled = today < 1 || (!!t.oncePerDay && list.length >= Math.min(today, DAYS));
   q('sub').disabled = !list.length;
+  q('n').textContent = list.length;
   if (t.simple) return;
 
   const doneToday = list.includes(iso(now));
   const p = Plan.plan({ done: list.length, target: t.target, days: DAYS, today, doneToday });
-  q('n').textContent = list.length;
   q('yearPct').textContent = p.yearPct.toFixed(1) + '%';
   q('yearBar').style.width = p.yearPct + '%';
   [q('status').textContent, q('detail').textContent] = message(t, p, doneToday);
