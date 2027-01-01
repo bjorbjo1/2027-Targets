@@ -8,6 +8,7 @@ A one-screen iPhone web app for tracking targets in 2027. Data is stored only on
 - **MD** and **Days <76:** 100 each, shown as a count and percentage.
 
 The day buttons at the bottom preview another date. Nothing can be saved there.
+The info icon on each panel opens its history by month and week.
 The ⋯ button saves a backup file and restores from one.
 
 Pushing to `main` runs the tests and deploys to GitHub Pages (Settings → Pages → Source: GitHub Actions).

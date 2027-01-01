@@ -80,7 +80,47 @@ dialog p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #d3e4dc; }
 dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; border-radius: 14px; font-size: 17px; font-weight: 600; background: #ffffff1f; color: #f1f7f3; }
 #backup { margin-top: 18px; background: #ffc857; color: #23200f; }
 #closeMenu { background: none; margin-bottom: -8px; }
+.info { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; color: inherit; font: inherit; }
+.info::after { content: ''; position: absolute; inset: -8px -14px -36px -14px; } /* bigger tap area, covers the count below */
+.info svg { width: 16px; height: 16px; flex: none; }
+#history {
+  position: fixed; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: #0b302a; padding: calc(8px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+}
+#history[hidden] { display: none; }
+#back { display: flex; align-items: center; gap: 6px; height: 44px; margin-left: -6px; padding: 0 12px 0 6px; background: none; color: #f1f7f3; font-size: 17px; font-weight: 600; }
+#history h1 { font-size: 28px; line-height: 1.2; margin-top: 4px; }
+#history h2 { font-size: 17px; line-height: 1.3; color: #f1f7f3; margin-top: 26px; }
+#unsaved { font-size: 14px; color: #b9d3c8; margin-top: 4px; }
+#unsaved[hidden] { display: none; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.tiles div { background: #ffffff12; border-radius: 14px; padding: 10px; font-size: 13px; white-space: nowrap; color: #b9d3c8; }
+.tiles b { display: block; font-size: 24px; line-height: 1.2; color: #f1f7f3; }
+.readout { font-size: 15px; color: #d3e4dc; margin-top: 2px; min-height: 21px; }
+.chart { position: relative; margin-top: 10px; padding: 8px 58px 0 0; }
+.plot { position: relative; display: flex; height: 130px; border-bottom: 1px solid #ffffff40; touch-action: pan-y; cursor: pointer; border-radius: 4px 4px 0 0; }
+.plot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
+.col.on { background: #ffffff1f; }
+.col i { display: block; width: 100%; max-width: 20px; flex: none; background: var(--accent); border-radius: 4px 4px 0 0; }
+.weeks .col i { border-radius: 2px 2px 0 0; }
+.axis b { display: block; font-size: 13px; color: #f1f7f3; font-variant-numeric: tabular-nums; }
+.ref { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
+.ref::before { content: ''; position: absolute; left: 0; right: 0; }
+.ref.plan::before { top: -1px; height: 1.5px; background: repeating-linear-gradient(90deg, #d3e4dc 0 6px, transparent 6px 10px); }
+.ref.grid::before { height: 1px; background: #ffffff1f; }
+.ref span { position: absolute; left: calc(100% + 6px); top: -8px; font-size: 12px; line-height: 16px; white-space: nowrap; color: #b9d3c8; }
+.axis { display: flex; font-size: 12px; color: #b9d3c8; padding-top: 4px; }
+.axis span { flex: 1 1 0; min-width: 0; text-align: center; overflow: visible; white-space: nowrap; }
+.weeks .axis span { text-align: left; }
+#weekList { margin-top: 22px; font-size: 15px; }
+#weekList summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+#weekList table { width: 100%; border-collapse: collapse; }
+#weekList th, #weekList td { text-align: left; font-weight: 400; padding: 9px 0; border-top: 1px solid #ffffff1f; }
+#weekList thead th { color: #b9d3c8; font-size: 13px; }
+#weekList th:last-child, #weekList td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 350px) {
+  .axis b { font-size: 11px; font-weight: 600; }
   footer { gap: 8px; } #dayBack, #dayOn { width: 36px; } #day { width: 84px; font-size: 14px; } #day small { font-size: 11px; }
   #more { width: 36px; } #save { font-size: 16px; }
 }
@@ -98,7 +138,7 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 </style>
 </head>
 <body>
-<main>
+<main id="main">
   <section id="trainings" class="target"></section>
   <section id="desert" class="target"></section>
   <section id="meditation" class="target"></section>
@@ -116,6 +156,17 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
     <button id="more" aria-label="Backup and restore">⋯</button>
   </footer>
 </main>
+<div id="history" role="region" aria-labelledby="hTitle" hidden>
+  <button id="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Back</button>
+  <h1 id="hTitle"></h1>
+  <p id="unsaved" hidden>Unsaved changes are not shown here.</p>
+  <div class="tiles" id="tiles"></div>
+  <h2>By month</h2>
+  <div id="months"></div>
+  <h2>By week</h2>
+  <div id="weeks" class="weeks"></div>
+  <details id="weekList"><summary>All weeks as a list</summary><table></table></details>
+</div>
 <dialog id="menu" aria-labelledby="menuTitle">
   <h2 id="menuTitle">Backup</h2>
   <p>Your numbers are only on this phone. Keep a copy in iCloud Drive or send it to yourself.</p>
@@ -127,6 +178,7 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 </dialog>
 <script src="plan.js"></script>
 <script src="backup.js"></script>
+<script src="history.js"></script>
 <script>
 const YEAR = 2027, DAYS = Plan.daysInYear(YEAR);
 // Other apps on the same github.io address share this storage, hence the specific name.
@@ -236,9 +288,10 @@ function build(t) {
   const el = $(t.id);
   el.setAttribute('aria-label', t.name);
   const name = t.name.replace('<', '&lt;');
+  const info = `<button class="info" aria-label="${name}: show history">${name}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg></button>`;
   el.innerHTML = t.simple ? `
     <div>
-      <h2>${name}</h2>
+      <h2>${info}</h2>
       <div class="count" aria-live="polite"><span class="n"></span> <small>/ ${t.target}</small></div>
     </div>
     <div class="row"><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
@@ -248,7 +301,7 @@ function build(t) {
     </div>` : `
     <div class="top">
       <div>
-        <h2>${name}</h2>
+        <h2>${info}</h2>
         <div class="count"><span class="n"></span> <small>/ ${t.target}</small></div>
       </div>
       <div class="actions">
@@ -261,6 +314,7 @@ function build(t) {
       <div class="row"><span>${name}</span><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
     </div>
     <div aria-live="polite"><div class="status"></div><div class="detail"></div></div>`;
+  el.querySelector('.info').onclick = () => openHistory(t);
   el.querySelector('.add').onclick = () => { draft[t.id].push(iso(shownDate())); render(); };
   el.querySelector('.sub').onclick = () => { draft[t.id].pop(); render(); };
 }
@@ -308,6 +362,102 @@ $('save').onclick = () => {
   if (save(draft)) saved = JSON.stringify(draft);
   render();
 };
+
+// History screen: saved logs for one target, by month and week.
+const at = d => new Date(d + 'T12:00');
+const short = (d, o) => at(d).toLocaleDateString('en-GB', o);
+const num = (n, t) => n + ' ' + (t.simple && !t.oncePerDay ? t.name : n === 1 ? t.one : t.many || t.name);
+const range = w => {
+  const a = { day: 'numeric' }, b = { day: 'numeric', month: 'short' };
+  if (w.start === w.end) return short(w.end, b);
+  return short(w.start, w.start.slice(0, 7) === w.end.slice(0, 7) ? a : b) + '–' + short(w.end, b);
+};
+
+// periods: { start, end, count }; o: { name(p), ticks, plan, top, labels }
+function chart(el, t, periods, today, o) {
+  const max = Math.max(o.top, o.plan || 0, ...periods.map(p => p.count)), pct = v => (v / max) * 100;
+  const refs = (o.labels ? '' : `<div class="ref grid" style="bottom:100%"><span>${max}</span></div>`)
+    + (o.plan ? `<div class="ref plan" style="bottom:${pct(o.plan)}%"><span>Plan ${o.plan}</span></div>` : '');
+  el.innerHTML = `<p class="readout" aria-live="polite"></p>
+    <div class="chart" style="--accent:${getComputedStyle($(t.id)).getPropertyValue('--accent')}">
+      <div class="plot" tabindex="0" role="group" aria-label="${o.label}. Use the arrow keys to step through.">
+        ${periods.map(p => `<div class="col"><i style="height:${pct(p.count)}%"></i></div>`).join('')}
+        ${refs}
+      </div>
+      <div class="axis" aria-hidden="true">${o.ticks.map((x, i) => `<span>${x}${o.labels && periods[i].start <= today ? `<b>${periods[i].count}</b>` : ''}</span>`).join('')}</div>
+    </div>`;
+  const plot = el.querySelector('.plot'), cols = [...plot.querySelectorAll('.col')];
+  let now = periods.findIndex(p => p.start <= today && today <= p.end);
+  if (now < 0) now = today < periods[0].start ? 0 : periods.length - 1;
+  let sel;
+  const pick = i => {
+    sel = Math.max(0, Math.min(periods.length - 1, i));
+    cols.forEach((c, j) => c.classList.toggle('on', j === sel));
+    const p = periods[sel];
+    el.querySelector('.readout').textContent = o.name(p) + ': ' + (p.start > today ? 'not started yet' : num(p.count, t));
+  };
+  const point = e => {
+    const b = plot.getBoundingClientRect();
+    pick(Math.floor(((e.clientX - b.left) / b.width) * periods.length));
+  };
+  plot.onpointerdown = point;
+  plot.onpointermove = point;
+  plot.onkeydown = e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) { e.preventDefault(); pick(sel + step); }
+  };
+  pick(now);
+  return periods[now];
+}
+
+function renderHistory(t) {
+  const list = JSON.parse(saved)[t.id], today = iso(new Date());
+  const { months, weeks } = Logs.group(list, YEAR);
+  const day = Math.max(1, Math.min(DAYS, Plan.dayOfYear(new Date(), YEAR)));
+  $('hTitle').textContent = t.name;
+  $('unsaved').hidden = JSON.stringify(offset ? JSON.parse(real) : draft) === saved;
+  const round = n => Math.round(n * 10) / 10;
+  const month = chart($('months'), t, months, today, {
+    label: t.name + ' by month', labels: true, top: 1, plan: t.simple ? 0 : round(t.target / 12),
+    name: p => short(p.start, { month: 'long' }), ticks: months.map(p => short(p.start, { month: 'narrow' })),
+  });
+  let lastMonth = '';
+  const week = chart($('weeks'), t, weeks, today, {
+    label: t.name + ' by week', top: 7, plan: t.simple ? 0 : round(t.target / DAYS * 7),
+    name: p => 'Week ' + p.week + ', ' + range(p),
+    ticks: weeks.map(p => {
+      const m = p.end.slice(0, 7), first = m !== lastMonth;
+      lastMonth = m;
+      return first ? short(p.end, { month: 'narrow' }) : '';
+    }),
+  });
+  $('tiles').innerHTML = [['This week', week.count], ['This month', month.count], ['Avg. a week', round(list.length / Math.max(1, day / 7))]]
+    .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+  const past = weeks.filter(p => p.start <= today).reverse();
+  $('weekList').open = false;
+  $('weekList').querySelector('table').innerHTML = '<thead><tr><th>Week</th><th>Dates</th><th>Logged</th></tr></thead><tbody>'
+    + past.map(p => `<tr><td>${p.week}</td><td>${range(p)}</td><td>${p.count}</td></tr>`).join('') + '</tbody>';
+}
+
+let opener = null;
+function openHistory(t) {
+  opener = document.activeElement;
+  $('history').hidden = false;
+  renderHistory(t);
+  $('main').inert = true;
+  $('history').scrollTop = 0;
+  history.pushState({ target: t.id }, ''); // lets the phone's own back gesture work too
+  $('back').focus({ preventScroll: true });
+}
+function closeHistory() {
+  if ($('history').hidden) return;
+  $('history').hidden = true;
+  $('main').inert = false;
+  opener?.focus({ preventScroll: true });
+}
+$('back').onclick = () => { closeHistory(); history.back(); };
+addEventListener('popstate', closeHistory);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('history').hidden) $('back').click(); });
 
 // Backup and restore. Only saved numbers are included, never unsaved taps or previews.
 const IDS = TARGETS.map(t => t.id), LAST = KEY + '-last-backup';
