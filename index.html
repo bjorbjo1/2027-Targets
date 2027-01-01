@@ -54,7 +54,7 @@ footer { background: #041512; display: flex; align-items: stretch; gap: 10px; pa
 #day:disabled { opacity: 1; }
 .preview .stepper { background: #ffc857; }
 .preview .stepper button, .preview #day small { color: #23200f; }
-#save { flex: 1; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
+#save { flex: 1; min-width: 0; padding: 0; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
 #save:disabled { opacity: 1; background: #ffffff14; color: #9db8ad; }
 .row { display: grid; grid-template-columns: 80px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
 .row + .row { margin-top: 4px; }
@@ -68,6 +68,22 @@ footer { background: #041512; display: flex; align-items: stretch; gap: 10px; pa
 .warn .status { color: #ffb199; }
 #desert.target { background: #0b302a; --accent: #8ccbff; }
 #meditation.target { background: #082621; --accent: #d3b5ff; }
+#more { position: relative; padding: 0; width: 44px; border-radius: 14px; background: #ffffff14; color: #f1f7f3; font-size: 20px; font-weight: 700; }
+#more.due::after { content: ''; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: #ffc857; }
+dialog {
+  width: min(340px, calc(100vw - 40px)); margin: auto; padding: 20px; border: 0; border-radius: 20px;
+  background: #15483f; color: #f1f7f3;
+}
+dialog::backdrop { background: #000a; }
+dialog h2 { font-size: 20px; color: #f1f7f3; }
+dialog p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #d3e4dc; }
+dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; border-radius: 14px; font-size: 17px; font-weight: 600; background: #ffffff1f; color: #f1f7f3; }
+#backup { margin-top: 18px; background: #ffc857; color: #23200f; }
+#closeMenu { background: none; margin-bottom: -8px; }
+@media (max-width: 350px) {
+  footer { gap: 8px; } #dayBack, #dayOn { width: 36px; } #day { width: 84px; font-size: 14px; } #day small { font-size: 11px; }
+  #more { width: 36px; } #save { font-size: 16px; }
+}
 @media (max-height: 700px) {
   section { padding-block: 6px; }
   .target { gap: 2px; }
@@ -97,9 +113,20 @@ footer { background: #041512; display: flex; align-items: stretch; gap: 10px; pa
       <button id="dayOn" aria-label="One day forward">+1</button>
     </div>
     <button id="save">Save</button>
+    <button id="more" aria-label="Backup and restore">⋯</button>
   </footer>
 </main>
+<dialog id="menu" aria-labelledby="menuTitle">
+  <h2 id="menuTitle">Backup</h2>
+  <p>Your numbers are only on this phone. Keep a copy in iCloud Drive or send it to yourself.</p>
+  <p id="lastBackup"></p>
+  <button id="backup">Back up now</button>
+  <button id="restore">Restore from file</button>
+  <button id="closeMenu">Close</button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+</dialog>
 <script src="plan.js"></script>
+<script src="backup.js"></script>
 <script>
 const YEAR = 2027, DAYS = Plan.daysInYear(YEAR);
 // Other apps on the same github.io address share this storage, hence the specific name.
@@ -270,6 +297,7 @@ function render() {
   const changed = JSON.stringify(draft) !== saved;
   $('save').disabled = offset !== 0 || !changed;
   $('save').textContent = offset ? 'Preview' : changed ? 'Save' : 'Saved';
+  renderBackup();
 }
 
 $('dayBack').onclick = () => setOffset(offset - 1);
@@ -278,6 +306,65 @@ $('day').onclick = () => setOffset(0);
 $('save').onclick = () => {
   if (offset) return; // never save on the wrong date
   if (save(draft)) saved = JSON.stringify(draft);
+  render();
+};
+
+// Backup and restore. Only saved numbers are included, never unsaved taps or previews.
+const IDS = TARGETS.map(t => t.id), LAST = KEY + '-last-backup';
+const longDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const counts = d => TARGETS.map(t => t.name + ': ' + d[t.id].length).join('\n');
+
+function setLast(date) {
+  try { localStorage.setItem(LAST, date); } catch {}
+}
+
+function renderBackup() {
+  const last = localStorage.getItem(LAST), due = Backup.due(JSON.parse(saved), last, iso(new Date()));
+  $('more').classList.toggle('due', due);
+  $('more').setAttribute('aria-label', 'Backup and restore' + (due ? ', backup due' : ''));
+  $('lastBackup').textContent = (last ? 'Last backup: ' + longDate(last) + '.' : 'No backup yet.')
+    + (due ? (last ? ' Time for a new one.' : ' Time to make one.') : '')
+    + (JSON.stringify(offset ? JSON.parse(real) : draft) !== saved ? ' You have unsaved changes, which won\'t be included.' : '');
+}
+
+$('more').onclick = () => { renderBackup(); $('menu').showModal(); };
+$('closeMenu').onclick = () => $('menu').close();
+
+$('backup').onclick = async () => {
+  const date = iso(new Date()), name = KEY + '-' + date + '.json';
+  const file = new File([Backup.create(JSON.parse(saved), IDS, date)], name, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); }
+    catch (e) {
+      if (e.name !== 'AbortError') alert('The backup could not be shared. Please try again.');
+      return; // cancelled or failed: not a backup
+    }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  setLast(date);
+  renderBackup();
+};
+
+$('restore').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0];
+  if (!f) return;
+  let b;
+  try { b = Backup.parse(await f.text(), IDS); }
+  catch { alert('This is not a backup from this app, or it is damaged. Nothing was changed.'); return; }
+  finally { $('file').value = ''; }
+  if (!confirm('Backup from ' + longDate(b.date) + '\n\n' + counts(b.data)
+    + '\n\nThis replaces what is on this phone now:\n\n' + counts(JSON.parse(saved)))) return;
+  if (!save(b.data)) return;
+  setLast(b.date);
+  offset = 0; real = null;
+  draft = load(); saved = JSON.stringify(draft);
+  $('menu').close();
   render();
 };
 

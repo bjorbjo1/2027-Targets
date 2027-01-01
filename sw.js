@@ -1,7 +1,7 @@
 // Network first, so updates show up straight away; cache is the offline fallback.
 const PREFIX = '2027-targets-';
-const CACHE = PREFIX + 'v1';
-const ASSETS = ['./', 'plan.js', 'manifest.json', 'icon-180.png', 'icon-192.png'];
+const CACHE = PREFIX + 'v2';
+const ASSETS = ['./', 'plan.js', 'backup.js', 'manifest.json', 'icon-180.png', 'icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
