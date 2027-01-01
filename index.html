@@ -21,23 +21,31 @@ body {
 main {
   height: 100vh; height: 100dvh;
   padding-top: env(safe-area-inset-top);
-  display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) auto;
+  display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
 }
-section { padding: 14px 20px; min-height: 0; }
-.target { --accent: #ffc857; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+section { padding: 10px 20px; min-height: 0; }
+.target { --accent: #ffc857; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
 .top { display: flex; align-items: center; justify-content: space-between; }
 h2 { font-size: 15px; font-weight: 600; color: #b9d3c8; }
-.count { font-size: 40px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.count { font-size: 34px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .count small { font-size: 18px; font-weight: 500; color: #b9d3c8; }
 .actions { display: flex; align-items: center; gap: 8px; }
 button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.add, .sub { height: 60px; border-radius: 16px; font-size: 28px; font-weight: 700; }
+.add, .sub { height: 52px; border-radius: 15px; font-size: 25px; font-weight: 700; }
 .add { width: 84px; background: var(--accent); color: #23200f; }
 .sub { width: 64px; background: #ffffff1f; color: #f1f7f3; }
 .add:active, .sub:active { transform: scale(.95); }
 button:disabled { opacity: .35; }
-footer { background: #061d19; display: flex; align-items: stretch; gap: 10px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+.pair .target { padding-inline: 20px 14px; background: #061d19; }
+.pair .target + .target { padding-inline: 14px 20px; background: #0a2a25; }
+.pair h2 { white-space: nowrap; }
+.pct { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pair .actions button { flex: 1; width: auto; }
+#md { --accent: #8fe3b0; }
+#under76 { --accent: #ff9ec4; }
+footer { background: #041512; display: flex; align-items: stretch; gap: 10px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
 .stepper { display: flex; border-radius: 14px; background: #ffffff14; }
 .stepper button { background: none; color: #f1f7f3; }
 #dayBack, #dayOn { width: 44px; font-size: 17px; font-weight: 700; }
@@ -49,7 +57,7 @@ footer { background: #061d19; display: flex; align-items: stretch; gap: 10px; pa
 #save { flex: 1; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
 #save:disabled { opacity: 1; background: #ffffff14; color: #9db8ad; }
 .row { display: grid; grid-template-columns: 80px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
-.row + .row { margin-top: 6px; }
+.row + .row { margin-top: 4px; }
 .row b { text-align: right; font-variant-numeric: tabular-nums; }
 .bar { height: 10px; border-radius: 5px; background: #ffffff24; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .3s; }
@@ -60,7 +68,17 @@ footer { background: #061d19; display: flex; align-items: stretch; gap: 10px; pa
 .warn .status { color: #ffb199; }
 #desert.target { background: #0b302a; --accent: #8ccbff; }
 #meditation.target { background: #082621; --accent: #d3b5ff; }
-@media (max-height: 640px) { section { padding-block: 8px; } .target { gap: 4px; } .status { font-size: 15px; } .detail { font-size: 13px; margin: 0; } .count { font-size: 32px; } .add, .sub { height: 48px; } footer { padding-top: 6px; } #save { height: 44px; } }
+@media (max-height: 700px) {
+  section { padding-block: 6px; }
+  .target { gap: 2px; }
+  h2 { font-size: 13px; line-height: 16px; }
+  .count { font-size: 26px; } .count small { font-size: 15px; }
+  .pct { font-size: 24px; }
+  .add, .sub { height: 40px; border-radius: 12px; font-size: 21px; }
+  .row { font-size: 13px; line-height: 16px; } .row + .row { margin-top: 2px; } .bar { height: 8px; }
+  .status { font-size: 15px; line-height: 18px; } .detail { font-size: 12px; line-height: 15px; margin: 0; }
+  footer { padding-top: 6px; } #save { height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -69,6 +87,10 @@ footer { background: #061d19; display: flex; align-items: stretch; gap: 10px; pa
   <section id="trainings" class="target"></section>
   <section id="desert" class="target"></section>
   <section id="meditation" class="target"></section>
+  <div class="pair">
+    <section id="md" class="target"></section>
+    <section id="under76" class="target"></section>
+  </div>
   <footer>
     <div class="stepper">
       <button id="dayBack" aria-label="One day back">−1</button>
@@ -123,6 +145,9 @@ const TARGETS = [
       unreachable: p => ['200 is beyond nirvana', 'You can still reach ' + (200 - p.missing + p.daysLeft) + '.'],
     },
   },
+  // `simple` targets only show the percentage done.
+  { id: 'md', name: 'MD', one: 'MD', target: 100, simple: true },
+  { id: 'under76', name: 'Days <76', one: 'day under 76', target: 100, simple: true, oncePerDay: true },
 ];
 
 // Each target is stored as a list of the dates it was logged on.
@@ -184,10 +209,17 @@ function setOffset(n) {
 function build(t) {
   const el = $(t.id);
   el.setAttribute('aria-label', t.name);
-  el.innerHTML = `
+  const name = t.name.replace('<', '&lt;');
+  el.innerHTML = t.simple ? `
+    <div class="top"><h2>${name}</h2><div class="pct donePct" aria-live="polite"></div></div>
+    <div class="bar"><i class="doneBar"></i></div>
+    <div class="actions">
+      <button class="sub" aria-label="Remove one ${t.one}">−1</button>
+      <button class="add" aria-label="Add one ${t.one}">+1</button>
+    </div>` : `
     <div class="top">
       <div>
-        <h2>${t.name}</h2>
+        <h2>${name}</h2>
         <div class="count"><span class="n"></span> <small>/ ${t.target}</small></div>
       </div>
       <div class="actions">
@@ -197,7 +229,7 @@ function build(t) {
     </div>
     <div>
       <div class="row"><span>Year</span><div class="bar"><i class="yearBar"></i></div><b class="yearPct"></b></div>
-      <div class="row"><span>${t.name}</span><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
+      <div class="row"><span>${name}</span><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
     </div>
     <div aria-live="polite"><div class="status"></div><div class="detail"></div></div>`;
   el.querySelector('.add').onclick = () => { draft[t.id].push(iso(shownDate())); render(); };
@@ -207,17 +239,20 @@ function build(t) {
 function renderTarget(t, now) {
   const q = c => $(t.id).querySelector('.' + c);
   const list = draft[t.id], today = Plan.dayOfYear(now, YEAR);
+  const pct = (list.length / t.target) * 100;
+  q('donePct').textContent = pct.toFixed(t.simple ? 0 : 1) + '%';
+  q('doneBar').style.width = Math.min(100, pct) + '%';
+  q('add').disabled = today < 1 || (!!t.oncePerDay && list.length >= Math.min(today, DAYS));
+  q('sub').disabled = !list.length;
+  if (t.simple) return;
+
   const doneToday = list.includes(iso(now));
   const p = Plan.plan({ done: list.length, target: t.target, days: DAYS, today, doneToday });
   q('n').textContent = list.length;
   q('yearPct').textContent = p.yearPct.toFixed(1) + '%';
-  q('donePct').textContent = p.donePct.toFixed(1) + '%';
   q('yearBar').style.width = p.yearPct + '%';
-  q('doneBar').style.width = Math.min(100, p.donePct) + '%';
   [q('status').textContent, q('detail').textContent] = message(t, p, doneToday);
   $(t.id).classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
-  q('add').disabled = today < 1 || (!!t.oncePerDay && list.length >= Math.min(today, DAYS));
-  q('sub').disabled = !list.length;
 }
 
 function render() {
