@@ -7,7 +7,7 @@ A one-screen iPhone web app for tracking targets in 2027. Data is stored only on
 - **Target 3:** 200 days of meditation in the year.
 - **MD** and **Days <76:** 100 each, shown as a count and percentage.
 
-The day buttons at the bottom preview another date. Nothing can be saved there.
+The day buttons at the bottom step to another date. Past days can be corrected and saved; future days are only a preview.
 The info icon on each panel opens its history by month and week, with current and longest streak.
 The ⋯ button saves a backup file and restores from one.
 

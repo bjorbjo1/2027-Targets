@@ -52,8 +52,9 @@ footer { background: #041512; display: flex; align-items: stretch; gap: 10px; pa
 #day { width: 92px; padding: 0; font-size: 15px; font-weight: 600; line-height: 1.2; }
 #day small { display: block; font-size: 12px; font-weight: 500; color: #b9d3c8; }
 #day:disabled { opacity: 1; }
+.past .stepper { background: #b9e3d2; }
 .preview .stepper { background: #ffc857; }
-.preview .stepper button, .preview #day small { color: #23200f; }
+:is(.past, .preview) .stepper button, :is(.past, .preview) #day small { color: #23200f; }
 #save { flex: 1; min-width: 0; padding: 0; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
 #save:disabled { opacity: 1; background: #ffffff14; color: #9db8ad; }
 .row { display: grid; grid-template-columns: 80px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
@@ -220,7 +221,7 @@ const TARGETS = [
   },
   {
     id: 'desert', name: 'Desert days', one: 'desert day', many: 'desert days', target: 300,
-    oncePerDay: true, // there can't be more than days so far
+    oncePerDay: true, // a day can only count once
     text: {
       rest: n => n + (n === 1 ? ' beach day' : ' beach days') + ' in the bank 🏖️',
       next: 'Next desert day by ',
@@ -257,7 +258,7 @@ function load() {
     try { d = JSON.parse(raw) || {}; }
     catch { localStorage.setItem(KEY + '-damaged', raw); } // never silently discard data
   }
-  for (const t of TARGETS) if (!Array.isArray(d[t.id])) d[t.id] = [];
+  for (const t of TARGETS) d[t.id] = Array.isArray(d[t.id]) ? d[t.id].sort() : [];
   return d;
 }
 
@@ -289,9 +290,11 @@ function message(t, p, doneToday) {
 // Changes are made to `draft` and only kept once Save is tapped.
 let draft = load(), saved = JSON.stringify(draft);
 
-// Day preview: `offset` days from today. Counts can be changed there to try things
-// out, but `real` holds today's draft and is put back on return, so nothing leaks.
-let offset = 0, real = null;
+// The shown day is `offset` days from today. Past days are edited for real: +1 and -1
+// apply to that date. Future days are a preview: counts can be changed to try things
+// out, but `real` holds the actual draft and is put back on return, so nothing leaks.
+let offset = 0, real = null, lastDay = iso(new Date());
+const realDraft = () => offset > 0 ? JSON.parse(real) : draft;
 
 function shownDate() {
   const n = new Date();
@@ -299,8 +302,8 @@ function shownDate() {
 }
 
 function setOffset(n) {
-  if (!offset && n) real = JSON.stringify(draft);
-  if (offset && !n) draft = JSON.parse(real);
+  if (offset <= 0 && n > 0) real = JSON.stringify(draft);
+  if (offset > 0 && n <= 0) draft = JSON.parse(real);
   offset = n;
   render();
 }
@@ -338,38 +341,52 @@ function build(t) {
   el.querySelector('.info').onclick = () => openHistory(t);
   el.querySelector('.add').onclick = e => {
     draft[t.id].push(iso(shownDate()));
+    draft[t.id].sort();
     render();
     celebrate(e.currentTarget, el.querySelector('.n'));
   };
-  el.querySelector('.sub').onclick = () => { draft[t.id].pop(); render(); };
+  el.querySelector('.sub').onclick = () => {
+    const list = draft[t.id]; // kept in date order
+    if (offset < 0) list.splice(list.lastIndexOf(iso(shownDate())), 1); // only from the shown day
+    else list.pop();
+    render();
+  };
 }
 
 function renderTarget(t, now) {
   const q = c => $(t.id).querySelector('.' + c);
-  const list = draft[t.id], today = Plan.dayOfYear(now, YEAR);
+  const day = iso(now), today = Plan.dayOfYear(now, YEAR);
+  const list = offset < 0 ? draft[t.id].filter(d => d <= day) : draft[t.id]; // a past day shows the standing then
+  const logged = list.filter(d => d === day).length;
   const pct = (list.length / t.target) * 100;
   q('donePct').textContent = pct.toFixed(t.simple ? 0 : 1) + '%';
   q('doneBar').style.width = Math.min(100, pct) + '%';
-  q('add').disabled = today < 1 || (!!t.oncePerDay && list.length >= Math.min(today, DAYS));
-  q('sub').disabled = !list.length;
+  q('add').disabled = today < 1 || (!!t.oncePerDay && logged > 0);
+  q('sub').disabled = offset < 0 ? !logged : !list.length;
   q('n').textContent = list.length;
-  const run = Logs.streaks(list, iso(now)).current;
+  const run = Logs.streaks(list, day).current;
   q('streak').textContent = run > 1 ? '🔥 ' + run : '';
   q('info').setAttribute('aria-label', t.name + (run > 1 ? ', ' + run + ' day streak' : '') + ': show history');
   if (t.simple) return;
 
-  const doneToday = list.includes(iso(now));
+  const doneToday = logged > 0;
   const p = Plan.plan({ done: list.length, target: t.target, days: DAYS, today, doneToday });
   q('yearPct').textContent = p.yearPct.toFixed(1) + '%';
   q('yearBar').style.width = p.yearPct + '%';
   [q('status').textContent, q('detail').textContent] = message(t, p, doneToday);
+  if (offset < 0) q('detail').textContent = logged ? 'Logged this day: ' + logged : 'Nothing logged this day';
   $(t.id).classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
 }
 
 function render() {
+  if (lastDay !== iso(new Date())) { // a new day has begun: go to it
+    lastDay = iso(new Date());
+    if (offset) return setOffset(0);
+  }
   const now = shownDate(), today = Plan.dayOfYear(now, YEAR);
   for (const t of TARGETS) renderTarget(t, now);
-  document.body.classList.toggle('preview', offset !== 0);
+  document.body.classList.toggle('preview', offset > 0);
+  document.body.classList.toggle('past', offset < 0);
   const label = document.createElement('small');
   label.textContent = offset ? 'Back to today' : 'Today';
   $('day').replaceChildren(now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''), label);
@@ -377,8 +394,8 @@ function render() {
   $('dayBack').disabled = today <= 1 && offset <= 0;
   $('dayOn').disabled = today >= DAYS && offset >= 0;
   const changed = JSON.stringify(draft) !== saved;
-  $('save').disabled = offset !== 0 || !changed;
-  $('save').textContent = offset ? 'Preview' : changed ? 'Save' : 'Saved';
+  $('save').disabled = offset > 0 || !changed;
+  $('save').textContent = offset > 0 ? 'Preview' : changed ? 'Save' : 'Saved';
   renderBackup();
 }
 
@@ -386,7 +403,7 @@ $('dayBack').onclick = () => setOffset(offset - 1);
 $('dayOn').onclick = () => setOffset(offset + 1);
 $('day').onclick = () => setOffset(0);
 $('save').onclick = () => {
-  if (offset) return; // never save on the wrong date
+  if (offset > 0) return; // never save a future day
   const before = JSON.parse(saved);
   if (save(draft)) {
     saved = JSON.stringify(draft);
@@ -506,7 +523,7 @@ function renderHistory(t) {
   const { months, weeks } = Logs.group(list, YEAR);
   const day = Math.max(1, Math.min(DAYS, Plan.dayOfYear(new Date(), YEAR)));
   $('hTitle').textContent = t.name;
-  $('unsaved').hidden = JSON.stringify(offset ? JSON.parse(real) : draft) === saved;
+  $('unsaved').hidden = JSON.stringify(realDraft()) === saved;
   const round = n => Math.round(n * 10) / 10;
   const month = chart($('months'), t, months, today, {
     label: t.name + ' by month', labels: true, top: 1, plan: t.simple ? 0 : round(t.target / 12),
@@ -571,7 +588,7 @@ function renderBackup() {
   $('more').setAttribute('aria-label', 'Backup and restore' + (due ? ', backup due' : ''));
   $('lastBackup').textContent = (last ? 'Last backup: ' + longDate(last) + '.' : 'No backup yet.')
     + (due ? (last ? ' Time for a new one.' : ' Time to make one.') : '')
-    + (JSON.stringify(offset ? JSON.parse(real) : draft) !== saved ? ' You have unsaved changes, which won\'t be included.' : '');
+    + (JSON.stringify(realDraft()) !== saved ? ' You have unsaved changes, which won\'t be included.' : '');
 }
 
 $('more').onclick = () => { renderBackup(); $('menu').showModal(); };
