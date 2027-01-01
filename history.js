@@ -23,7 +23,21 @@
     return { months, weeks };
   }
 
-  const api = { group, isoWeek };
+  // Runs of consecutive days with at least one log. The current streak stays alive
+  // through today until the day is over. Ties for longest go to the earliest.
+  function streaks(dates, today) {
+    const days = [...new Set(dates)].filter(d => d <= today).sort();
+    const out = { current: 0, longest: 0, start: null, end: null };
+    let run = 0;
+    days.forEach((d, i) => {
+      run = i && Date.parse(d) - Date.parse(days[i - 1]) === DAY ? run + 1 : 1;
+      if (run > out.longest) Object.assign(out, { longest: run, start: days[i - run + 1], end: d });
+    });
+    if (days.length && Date.parse(today) - Date.parse(days.at(-1)) <= DAY) out.current = run;
+    return out;
+  }
+
+  const api = { group, isoWeek, streaks };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Logs = api;
 })(this);

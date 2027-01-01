@@ -80,9 +80,22 @@ dialog p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #d3e4dc; }
 dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; border-radius: 14px; font-size: 17px; font-weight: 600; background: #ffffff1f; color: #f1f7f3; }
 #backup { margin-top: 18px; background: #ffc857; color: #23200f; }
 #closeMenu { background: none; margin-bottom: -8px; }
-.info { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; color: inherit; font: inherit; }
+.info { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
 .info::after { content: ''; position: absolute; inset: -8px -14px -36px -14px; } /* bigger tap area, covers the count below */
 .info svg { width: 16px; height: 16px; flex: none; }
+.streak { font-size: 13px; font-weight: 700; color: #f1f7f3; white-space: nowrap; }
+.streak:empty { display: none; }
+#fx { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+#fx i { position: absolute; display: block; }
+#fx b { position: absolute; font-size: 26px; font-weight: 800; }
+#toast {
+  position: fixed; z-index: 2; left: 20px; right: 20px; bottom: calc(82px + env(safe-area-inset-bottom));
+  padding: 16px 18px; border-radius: 18px; background: #f1f7f3; color: #0e3b34;
+  font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; box-shadow: 0 8px 30px #0008;
+  opacity: 0; transform: translateY(16px) scale(.96); visibility: hidden;
+  transition: opacity .25s, transform .35s cubic-bezier(.2, 1.5, .4, 1), visibility 0s .35s;
+}
+#toast.show { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 #history {
   position: fixed; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   background: #0b302a; padding: calc(8px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
@@ -95,6 +108,8 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 #unsaved[hidden] { display: none; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
 .tiles div { background: #ffffff12; border-radius: 14px; padding: 10px; font-size: 13px; white-space: nowrap; color: #b9d3c8; }
+.tiles.two { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.tiles small { display: block; font-size: 12px; min-height: 16px; }
 .tiles b { display: block; font-size: 24px; line-height: 1.2; color: #f1f7f3; }
 .readout { font-size: 15px; color: #d3e4dc; margin-top: 2px; min-height: 21px; }
 .chart { position: relative; margin-top: 10px; padding: 8px 58px 0 0; }
@@ -120,6 +135,8 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 #weekList thead th { color: #b9d3c8; font-size: 13px; }
 #weekList th:last-child, #weekList td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 350px) {
+  .sub { width: 52px; } .add { width: 76px; }
+  .info { gap: 4px; } .info svg { width: 14px; height: 14px; } .streak { font-size: 12px; }
   .axis b { font-size: 11px; font-weight: 600; }
   footer { gap: 8px; } #dayBack, #dayOn { width: 36px; } #day { width: 84px; font-size: 14px; } #day small { font-size: 11px; }
   #more { width: 36px; } #save { font-size: 16px; }
@@ -161,12 +178,15 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
   <h1 id="hTitle"></h1>
   <p id="unsaved" hidden>Unsaved changes are not shown here.</p>
   <div class="tiles" id="tiles"></div>
+  <div class="tiles two" id="streaks"></div>
   <h2>By month</h2>
   <div id="months"></div>
   <h2>By week</h2>
   <div id="weeks" class="weeks"></div>
   <details id="weekList"><summary>All weeks as a list</summary><table></table></details>
 </div>
+<div id="toast" role="status"></div>
+<div id="fx" aria-hidden="true"></div>
 <dialog id="menu" aria-labelledby="menuTitle">
   <h2 id="menuTitle">Backup</h2>
   <p>Your numbers are only on this phone. Keep a copy in iCloud Drive or send it to yourself.</p>
@@ -179,6 +199,7 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 <script src="plan.js"></script>
 <script src="backup.js"></script>
 <script src="history.js"></script>
+<script src="cheer.js"></script>
 <script>
 const YEAR = 2027, DAYS = Plan.daysInYear(YEAR);
 // Other apps on the same github.io address share this storage, hence the specific name.
@@ -288,7 +309,7 @@ function build(t) {
   const el = $(t.id);
   el.setAttribute('aria-label', t.name);
   const name = t.name.replace('<', '&lt;');
-  const info = `<button class="info" aria-label="${name}: show history">${name}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg></button>`;
+  const info = `<button class="info" aria-label="${name}: show history">${name}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg><span class="streak"></span></button>`;
   el.innerHTML = t.simple ? `
     <div>
       <h2>${info}</h2>
@@ -315,7 +336,11 @@ function build(t) {
     </div>
     <div aria-live="polite"><div class="status"></div><div class="detail"></div></div>`;
   el.querySelector('.info').onclick = () => openHistory(t);
-  el.querySelector('.add').onclick = () => { draft[t.id].push(iso(shownDate())); render(); };
+  el.querySelector('.add').onclick = e => {
+    draft[t.id].push(iso(shownDate()));
+    render();
+    celebrate(e.currentTarget, el.querySelector('.n'));
+  };
   el.querySelector('.sub').onclick = () => { draft[t.id].pop(); render(); };
 }
 
@@ -328,6 +353,9 @@ function renderTarget(t, now) {
   q('add').disabled = today < 1 || (!!t.oncePerDay && list.length >= Math.min(today, DAYS));
   q('sub').disabled = !list.length;
   q('n').textContent = list.length;
+  const run = Logs.streaks(list, iso(now)).current;
+  q('streak').textContent = run > 1 ? '🔥 ' + run : '';
+  q('info').setAttribute('aria-label', t.name + (run > 1 ? ', ' + run + ' day streak' : '') + ': show history');
   if (t.simple) return;
 
   const doneToday = list.includes(iso(now));
@@ -359,9 +387,72 @@ $('dayOn').onclick = () => setOffset(offset + 1);
 $('day').onclick = () => setOffset(0);
 $('save').onclick = () => {
   if (offset) return; // never save on the wrong date
-  if (save(draft)) saved = JSON.stringify(draft);
+  const before = JSON.parse(saved);
+  if (save(draft)) {
+    saved = JSON.stringify(draft);
+    cheer(before);
+  }
   render();
 };
+
+// Small celebrations. Particles are skipped when the phone is set to reduce motion.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+function burst(x, y, colors, count, reach) {
+  if (calm.matches) return;
+  for (let k = 0; k < count; k++) {
+    const p = document.createElement('i'), a = (k / count + Math.random() * .1) * 2 * Math.PI;
+    const d = reach * (.5 + Math.random() * .6), size = 5 + Math.random() * 6;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+    p.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;background:${colors[k % colors.length]};border-radius:${k % 2 ? '50%' : '2px'}`;
+    $('fx').append(p);
+    p.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${d * 3}deg)`, opacity: 1, offset: .6, easing: 'ease-in' },
+      { transform: `translate(${dx * 1.1}px,${dy + reach * .5}px) rotate(${d * 5}deg) scale(.3)`, opacity: 0 },
+    ], { duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.1, .8, .3, 1)' }).onfinish = () => p.remove();
+  }
+}
+
+function celebrate(button, number) {
+  if (calm.matches) return;
+  const b = button.getBoundingClientRect(), color = getComputedStyle(button).getPropertyValue('--accent').trim();
+  const x = b.left + b.width / 2, y = b.top + b.height / 2;
+  burst(x, y, [color, '#f1f7f3'], 14, 70);
+  button.animate([{ transform: 'scale(.88)' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+  number.style.display = 'inline-block';
+  number.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.25)', color }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+  const f = document.createElement('b');
+  f.textContent = '+1';
+  f.style.cssText = `left:${x - 16}px;top:${y - 18}px;color:${color}`;
+  $('fx').append(f);
+  f.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(-70px,-34px) scale(1.3)', opacity: 0 }], { duration: 750, easing: 'ease-out' }).onfinish = () => f.remove();
+}
+
+let lastLine = '', toastTimer;
+function cheer(before) {
+  const today = iso(new Date());
+  const c = Cheer.pick(TARGETS.map(t => {
+    const old = Logs.streaks(before[t.id], today), now = Logs.streaks(draft[t.id], today);
+    return {
+      id: t.id, name: t.name, target: t.target, before: before[t.id].length, after: draft[t.id].length, streak: now.current,
+      // Only on the day an earlier streak is beaten, not each day the record grows.
+      newRecord: old.longest >= 3 && now.longest > old.longest && now.start !== old.start,
+    };
+  }), lastLine);
+  if (!c) return;
+  lastLine = c.text;
+  $('toast').textContent = c.text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, c.big ? 5000 : 3000);
+  if (c.big) {
+    const colors = ['#ffc857', '#8ccbff', '#d3b5ff', '#8fe3b0', '#ff9ec4'];
+    [.25, .5, .75].forEach((f, k) => setTimeout(() => burst(innerWidth * f, innerHeight * (k === 1 ? .35 : .5), colors, 26, 150), k * 160));
+  }
+}
+function hideToast() { $('toast').classList.remove('show'); }
+$('toast').onclick = hideToast;
 
 // History screen: saved logs for one target, by month and week.
 const at = d => new Date(d + 'T12:00');
@@ -433,6 +524,11 @@ function renderHistory(t) {
   });
   $('tiles').innerHTML = [['This week', week.count], ['This month', month.count], ['Avg. a week', round(list.length / Math.max(1, day / 7))]]
     .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+  const s = Logs.streaks(list, today);
+  $('streaks').innerHTML = [
+    ['Current streak', s.current, s.current ? (list.includes(today) ? 'Logged today' : 'Log today to keep it') : 'Start one today'],
+    ['Longest streak', s.longest, s.longest ? range({ start: s.start, end: s.end }) : ''],
+  ].map(([k, v, note]) => `<div><b>${v > 1 ? '🔥 ' : ''}${days(v)}</b>${k}<small>${note}</small></div>`).join('');
   const past = weeks.filter(p => p.start <= today).reverse();
   $('weekList').open = false;
   $('weekList').querySelector('table').innerHTML = '<thead><tr><th>Week</th><th>Dates</th><th>Logged</th></tr></thead><tbody>'
@@ -441,6 +537,7 @@ function renderHistory(t) {
 
 let opener = null;
 function openHistory(t) {
+  hideToast();
   opener = document.activeElement;
   $('history').hidden = false;
   renderHistory(t);

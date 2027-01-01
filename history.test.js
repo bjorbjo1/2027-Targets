@@ -20,3 +20,15 @@ test('logs land in the right month and week, several a day included', () => {
   assert.equal(weeks.find(w => w.start === '2027-02-01').count, 2);
   assert.equal(weeks.reduce((s, w) => s + w.count, 0), 6);
 });
+
+test('streaks', () => {
+  const { streaks } = require('./history.js');
+  const d = ['2027-01-01', '2027-01-02', '2027-01-02', '2027-01-03', '2027-02-28', '2027-03-01'];
+  assert.deepEqual(streaks(d, '2027-03-01'), { current: 2, longest: 3, start: '2027-01-01', end: '2027-01-03' });
+  assert.equal(streaks(d, '2027-03-02').current, 2); // today isn't logged yet, still alive
+  assert.equal(streaks(d, '2027-03-03').current, 0); // a day was missed
+  assert.equal(streaks([...d].reverse(), '2027-03-01').longest, 3); // order doesn't matter
+  assert.equal(streaks(d, '2027-01-02').current, 2); // later logs are ignored
+  assert.deepEqual(streaks([], '2027-03-01'), { current: 0, longest: 0, start: null, end: null });
+  assert.equal(streaks(['2027-03-27', '2027-03-28', '2027-03-29'], '2027-03-29').current, 3); // clocks change
+});
