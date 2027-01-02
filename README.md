@@ -1,6 +1,7 @@
 # 2027 Targets
 
 A one-screen iPhone web app for tracking targets in 2027. Data is stored only on the phone.
+The top panel shows the year, the combined result and points per week (every log is one point).
 
 - **Target 1:** 250 trainings in the year.
 - **Target 2:** 300 desert days in the year.

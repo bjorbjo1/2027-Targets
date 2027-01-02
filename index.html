@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="2027">
-<meta name="theme-color" content="#0e3b34">
+<meta name="theme-color" content="#0f1716">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>2027 Targets</title>
@@ -15,85 +15,104 @@
 html, body { height: 100%; }
 body {
   font-family: -apple-system, system-ui, sans-serif;
-  background: #0e3b34; color: #f1f7f3;
+  background: #0f1716; color: #f4f7f6;
   -webkit-text-size-adjust: 100%;
 }
 main {
   height: 100vh; height: 100dvh;
   padding-top: env(safe-area-inset-top);
-  display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
+  display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)) auto; row-gap: 2px;
 }
 section { padding: 10px 20px; min-height: 0; }
-.target { --accent: #ffc857; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+/* Each category has one colour: its panel's background and its part of the charts. */
+.target { background: var(--accent); color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
 .top { display: flex; align-items: center; justify-content: space-between; }
-h2 { font-size: 15px; font-weight: 600; color: #b9d3c8; }
+h2 { font-size: 15px; line-height: 18px; font-weight: 600; white-space: nowrap; }
 .count { font-size: 34px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.count small { font-size: 18px; font-weight: 500; color: #b9d3c8; }
+.count small { font-size: 18px; font-weight: 500; }
 .actions { display: flex; align-items: center; gap: 8px; }
 button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .add, .sub { height: 52px; border-radius: 15px; font-size: 25px; font-weight: 700; }
-.add { width: 84px; background: var(--accent); color: #23200f; }
-.sub { width: 64px; background: #ffffff1f; color: #f1f7f3; }
+.add { width: 84px; background: #fff; color: var(--accent); }
+.sub { width: 64px; background: #0003; color: #fff; }
 .add:active, .sub:active { transform: scale(.95); }
 button:disabled { opacity: .35; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
-.pair .target { padding-inline: 20px 14px; background: #061d19; }
-.pair .target + .target { padding-inline: 14px 20px; background: #0a2a25; }
-.pair h2 { white-space: nowrap; }
-.pair .row { grid-template-columns: 1fr 42px; }
-.pair .actions button { flex: 1; width: auto; }
-#md { --accent: #8fe3b0; }
-#under76 { --accent: #ff9ec4; }
-footer { background: #041512; display: flex; align-items: stretch; gap: 10px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2px; min-height: 0; }
+.pair .target { padding: 8px 14px 8px 20px; gap: 2px; }
+.pair .target + .target { padding-inline: 14px 20px; }
+.pair .actions button { flex: 1; width: auto; height: 46px; }
+.pair .status { font-size: 15px; line-height: 19px; white-space: nowrap; }
+#overview { display: flex; flex-direction: column; gap: 6px; }
+.ovTop { display: flex; justify-content: space-between; align-items: baseline; }
+.ovTop > span { font-size: 12px; color: #b4c2be; }
+.ovBody { flex: 1; min-height: 0; display: flex; gap: 18px; }
+.ovStats { width: 31%; display: flex; flex-direction: column; justify-content: space-evenly; }
+.ovStats span { display: block; font-size: 13px; line-height: 16px; color: #b4c2be; }
+.ovStats b { display: block; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ovStats .bar { height: 6px; margin-top: 3px; }
+.mini { flex: 1; min-width: 0; display: flex; }
+.mini > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; text-align: center; color: #b4c2be; }
+.mini .area { flex: 1; min-height: 0; position: relative; border-bottom: 1px solid #ffffff40; }
+.mini .stack { position: absolute; bottom: 0; left: 50%; width: min(20px, 80%); transform: translateX(-50%); }
+.mini b { position: absolute; left: 0; right: 0; font-size: 11px; line-height: 14px; color: #f4f7f6; font-variant-numeric: tabular-nums; }
+.mini small { font-size: 11px; line-height: 15px; }
+.mini .now small { color: #f4f7f6; font-weight: 700; }
+/* Segments keep a hairline of background between them. */
+.stack { display: flex; flex-direction: column; }
+.stack i { display: block; width: 100%; min-height: 0; flex: none; border-top: 1px solid #0f1716; }
+.stack i:first-child { border-top: 0; border-radius: 3px 3px 0 0; }
+#trainings { --accent: #2372d9; }
+#desert { --accent: #b45a00; }
+#meditation { --accent: #7a5ae6; }
+#md { --accent: #2b8013; }
+#under76 { --accent: #cc3a86; }
+footer { background: #0a100f; display: flex; align-items: stretch; gap: 10px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
 .stepper { display: flex; border-radius: 14px; background: #ffffff14; }
-.stepper button { background: none; color: #f1f7f3; }
+.stepper button { background: none; color: #f4f7f6; }
 #dayBack, #dayOn { width: 44px; font-size: 17px; font-weight: 700; }
 #day { width: 92px; padding: 0; font-size: 15px; font-weight: 600; line-height: 1.2; }
-#day small { display: block; font-size: 12px; font-weight: 500; color: #b9d3c8; }
+#day small { display: block; font-size: 12px; font-weight: 500; color: #b4c2be; }
 #day:disabled { opacity: 1; }
 .past .stepper { background: #b9e3d2; }
 .preview .stepper { background: #ffc857; }
 :is(.past, .preview) .stepper button, :is(.past, .preview) #day small { color: #23200f; }
-#save { flex: 1; min-width: 0; padding: 0; height: 50px; border-radius: 14px; background: #f1f7f3; color: #0e3b34; font-size: 18px; font-weight: 700; }
-#save:disabled { opacity: 1; background: #ffffff14; color: #9db8ad; }
-.row { display: grid; grid-template-columns: 80px 1fr 54px; align-items: center; gap: 8px; font-size: 14px; }
-.row + .row { margin-top: 4px; }
+#save { flex: 1; min-width: 0; padding: 0; height: 50px; border-radius: 14px; background: #f4f7f6; color: #0f1716; font-size: 18px; font-weight: 700; }
+#save:disabled { opacity: 1; background: #ffffff14; color: #9aaaa5; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; font-size: 14px; }
 .row b { text-align: right; font-variant-numeric: tabular-nums; }
-.bar { height: 10px; border-radius: 5px; background: #ffffff24; overflow: hidden; }
+.bar { height: 10px; border-radius: 5px; background: #0004; overflow: hidden; }
+.ovStats .bar { background: #ffffff24; }
 .bar i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width .3s; }
-.yearBar { background: #a9c4ba; }
-.doneBar { background: var(--accent); }
+.bar i { background: #fff; }
 .status { font-size: 17px; font-weight: 600; line-height: 1.25; }
-.detail { font-size: 14px; color: #b9d3c8; margin-top: 2px; }
-.warn .status { color: #ffb199; }
-#desert.target { background: #0b302a; --accent: #8ccbff; }
-#meditation.target { background: #082621; --accent: #d3b5ff; }
-#more { position: relative; padding: 0; width: 44px; border-radius: 14px; background: #ffffff14; color: #f1f7f3; font-size: 20px; font-weight: 700; }
+.detail { font-size: 14px; margin-top: 2px; }
+.warn .status { width: fit-content; max-width: 100%; margin-left: -7px; padding: 0 7px; border-radius: 8px; background: #0004; }
+#more { position: relative; padding: 0; width: 44px; border-radius: 14px; background: #ffffff14; color: #f4f7f6; font-size: 20px; font-weight: 700; }
 #more.due::after { content: ''; position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: #ffc857; }
 dialog {
   width: min(340px, calc(100vw - 40px)); margin: auto; padding: 20px; border: 0; border-radius: 20px;
-  background: #15483f; color: #f1f7f3;
+  background: #1f2b29; color: #f4f7f6;
 }
 dialog::backdrop { background: #000a; }
-dialog h2 { font-size: 20px; color: #f1f7f3; }
-dialog p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #d3e4dc; }
-dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; border-radius: 14px; font-size: 17px; font-weight: 600; background: #ffffff1f; color: #f1f7f3; }
+dialog h2 { font-size: 20px; color: #f4f7f6; }
+dialog p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: #d5dfdc; }
+dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; border-radius: 14px; font-size: 17px; font-weight: 600; background: #ffffff1f; color: #f4f7f6; }
 #backup { margin-top: 18px; background: #ffc857; color: #23200f; }
 #closeMenu { background: none; margin-bottom: -8px; }
 .info { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
 .info::after { content: ''; position: absolute; inset: -8px -14px -36px -14px; } /* bigger tap area, covers the count below */
 .info svg { width: 16px; height: 16px; flex: none; }
-.streak { font-size: 13px; font-weight: 700; color: #f1f7f3; white-space: nowrap; }
+.streak { font-size: 13px; font-weight: 700; white-space: nowrap; }
 .streak:empty { display: none; }
-.weekStreak { font-size: 13px; font-weight: 700; letter-spacing: 0; color: #f1f7f3; margin-left: 6px; white-space: nowrap; }
+.weekStreak { font-size: 13px; font-weight: 700; margin-left: 6px; white-space: nowrap; }
 .count { white-space: nowrap; }
 #fx { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
 #fx i { position: absolute; display: block; }
 #fx b { position: absolute; font-size: 26px; font-weight: 800; }
 #toast {
   position: fixed; z-index: 2; top: 50%; left: 50%; width: min(340px, calc(100vw - 48px));
-  padding: 26px 22px; border-radius: 24px; background: #f1f7f3; color: #0e3b34;
+  padding: 26px 22px; border-radius: 24px; background: #f4f7f6; color: #0f1716;
   font-size: 23px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; box-shadow: 0 8px 30px #0008;
   opacity: 0; transform: translate(-50%, -50%) scale(.8); visibility: hidden;
   transition: opacity .25s, transform .35s cubic-bezier(.2, 1.5, .4, 1), visibility 0s .35s;
@@ -101,21 +120,23 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 #toast.show { opacity: 1; transform: translate(-50%, -50%); visibility: visible; transition-delay: 0s; }
 #history {
   position: fixed; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  background: #0b302a; padding: calc(8px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background: #0f1716; padding: calc(8px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
 }
 #history[hidden] { display: none; }
-#back { display: flex; align-items: center; gap: 6px; height: 44px; margin-left: -6px; padding: 0 12px 0 6px; background: none; color: #f1f7f3; font-size: 17px; font-weight: 600; }
+#back { display: flex; align-items: center; gap: 6px; height: 44px; margin-left: -6px; padding: 0 12px 0 6px; background: none; color: #f4f7f6; font-size: 17px; font-weight: 600; }
 #history h1 { font-size: 28px; line-height: 1.2; margin-top: 4px; }
-#history h2 { font-size: 17px; line-height: 1.3; color: #f1f7f3; margin-top: 26px; }
-#unsaved { font-size: 14px; color: #b9d3c8; margin-top: 4px; }
+#history h2 { font-size: 17px; line-height: 1.3; color: #f4f7f6; margin-top: 26px; }
+#hStatus { white-space: pre-line; font-size: 15px; line-height: 1.4; margin-top: 4px; color: #d5dfdc; }
+#hStatus:empty { display: none; }
+#unsaved { font-size: 14px; color: #b4c2be; margin-top: 4px; }
 #unsaved[hidden] { display: none; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-.tiles div { background: #ffffff12; border-radius: 14px; padding: 10px; font-size: 13px; white-space: nowrap; color: #b9d3c8; }
+.tiles div { background: #ffffff12; border-radius: 14px; padding: 10px; font-size: 13px; white-space: nowrap; color: #b4c2be; }
 .tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
 .tiles.two div { white-space: normal; }
 .tiles small { display: block; font-size: 12px; min-height: 16px; }
-.tiles b { display: block; font-size: 24px; line-height: 1.2; color: #f1f7f3; }
-.readout { font-size: 15px; color: #d3e4dc; margin-top: 2px; min-height: 21px; }
+.tiles b { display: block; font-size: 24px; line-height: 1.2; color: #f4f7f6; }
+.readout { font-size: 15px; color: #d5dfdc; margin-top: 2px; min-height: 21px; }
 .chart { position: relative; margin-top: 10px; padding: 8px 58px 0 0; }
 .plot { position: relative; display: flex; height: 130px; border-bottom: 1px solid #ffffff40; touch-action: pan-y; cursor: pointer; border-radius: 4px 4px 0 0; }
 .plot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -123,26 +144,36 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 .col.on { background: #ffffff1f; }
 .col i { display: block; width: 100%; max-width: 20px; flex: none; background: var(--accent); border-radius: 4px 4px 0 0; }
 .weeks .col i { border-radius: 2px 2px 0 0; }
-.axis b { display: block; font-size: 13px; color: #f1f7f3; font-variant-numeric: tabular-nums; }
+.col .stack { width: 100%; max-width: 20px; flex: none; }
+.col .stack i { max-width: none; border-radius: 0; background: none; }
+.legend { margin-top: 10px; font-size: 15px; }
+.legend div { display: grid; grid-template-columns: 14px 1fr auto 52px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #ffffff1f; }
+.legend i { width: 14px; height: 14px; border-radius: 4px; }
+.legend b, .legend span { text-align: right; font-variant-numeric: tabular-nums; }
+.legend span:nth-child(2) { text-align: left; }
+.legend[hidden], .tiles[hidden] { display: none; }
+.axis b { display: block; font-size: 13px; color: #f4f7f6; font-variant-numeric: tabular-nums; }
 .ref { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
 .ref::before { content: ''; position: absolute; left: 0; right: 0; }
-.ref.plan::before { top: -1px; height: 1.5px; background: repeating-linear-gradient(90deg, #d3e4dc 0 6px, transparent 6px 10px); }
+.ref.plan::before { top: -1px; height: 1.5px; background: repeating-linear-gradient(90deg, #d5dfdc 0 6px, transparent 6px 10px); }
 .ref.grid::before { height: 1px; background: #ffffff1f; }
-.ref span { position: absolute; left: calc(100% + 6px); top: -8px; font-size: 12px; line-height: 16px; white-space: nowrap; color: #b9d3c8; }
-.axis { display: flex; font-size: 12px; color: #b9d3c8; padding-top: 4px; }
+.ref span { position: absolute; left: calc(100% + 6px); top: -8px; font-size: 12px; line-height: 16px; white-space: nowrap; color: #b4c2be; }
+.axis { display: flex; font-size: 12px; color: #b4c2be; padding-top: 4px; }
 .axis span { flex: 1 1 0; min-width: 0; text-align: center; overflow: visible; white-space: nowrap; }
 .weeks .axis span { text-align: left; }
 #weekList { margin-top: 22px; font-size: 15px; }
 #weekList summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
 #weekList table { width: 100%; border-collapse: collapse; }
 #weekList th, #weekList td { text-align: left; font-weight: 400; padding: 9px 0; border-top: 1px solid #ffffff1f; }
-#weekList thead th { color: #b9d3c8; font-size: 13px; }
+#weekList thead th { color: #b4c2be; font-size: 13px; }
 #weekList th:last-child, #weekList td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 350px) {
   .target .status { font-size: 14px; white-space: nowrap; }
   .sub { width: 52px; } .add { width: 76px; }
   .info { gap: 4px; } .info svg { width: 14px; height: 14px; } .streak, .weekStreak { font-size: 12px; } .weekStreak { margin-left: 3px; }
   .axis b { font-size: 11px; font-weight: 600; }
+  .pair .target { padding-inline: 12px 8px; } .pair .target + .target { padding-inline: 10px; }
+  .ovBody { gap: 12px; }
   footer { gap: 8px; } #dayBack, #dayOn { width: 36px; } #day { width: 84px; font-size: 14px; } #day small { font-size: 11px; }
   #more { width: 36px; } #save { font-size: 16px; }
 }
@@ -152,21 +183,28 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
   h2 { font-size: 13px; line-height: 16px; }
   .count { font-size: 26px; } .count small { font-size: 15px; }
   .add, .sub { height: 40px; border-radius: 12px; font-size: 21px; }
-  .row { font-size: 13px; line-height: 16px; } .row + .row { margin-top: 2px; } .bar { height: 8px; }
+  .row { font-size: 13px; line-height: 16px; } .bar { height: 8px; }
+  .pair .target { padding-block: 6px; } .pair .actions button { height: 40px; } .pair .status { font-size: 14px; line-height: 18px; }
+  #overview { gap: 2px; } .ovStats b { font-size: 20px; } .ovStats .bar { height: 5px; margin-top: 2px; }
   .status { font-size: 15px; line-height: 18px; } .detail { font-size: 12px; line-height: 15px; margin: 0; }
   footer { padding-top: 6px; } #save { height: 44px; }
+}
+@media (max-height: 600px) {
+  .pair .target { padding-block: 4px; gap: 1px; } .pair .actions button { height: 34px; }
+  .pair .row { font-size: 12px; line-height: 14px; } .pair .status { font-size: 13px; line-height: 17px; }
 }
 /* Large iPhones on the home screen, such as the 14 Pro Max: use the extra room. */
 @media (min-width: 428px) and (min-height: 850px) {
   section { padding: 12px 22px; }
-  .pair .target { padding-inline: 22px 16px; } .pair .target + .target { padding-inline: 16px 22px; }
+  .pair .target { padding: 10px 16px 10px 22px; gap: 3px; } .pair .target + .target { padding-inline: 16px 22px; }
   h2 { font-size: 17px; line-height: 20px; }
   .info svg { width: 18px; height: 18px; } .streak, .weekStreak { font-size: 15px; }
   .count { font-size: 40px; } .count small { font-size: 20px; }
   .add, .sub { height: 60px; border-radius: 17px; font-size: 28px; }
   .add { width: 100px; } .sub { width: 76px; }
-  .row { grid-template-columns: 92px 1fr 58px; font-size: 15px; line-height: 19px; } .row + .row { margin-top: 5px; }
-  .pair .row { grid-template-columns: 1fr 46px; }
+  .row { font-size: 16px; line-height: 19px; }
+  .pair .actions button { height: 52px; } .pair .status { font-size: 17px; line-height: 21px; }
+  .ovTop > span { font-size: 14px; } .ovStats span { font-size: 15px; line-height: 18px; } .ovStats b { font-size: 30px; } .ovStats .bar { height: 8px; } .mini b, .mini small { font-size: 12px; }
   .bar { height: 12px; border-radius: 6px; } .bar i { border-radius: 6px; }
   .status { font-size: 20px; } .detail { font-size: 15px; line-height: 18px; }
   footer { padding-inline: 22px; } #save { height: 52px; font-size: 19px; }
@@ -179,9 +217,12 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 </head>
 <body>
 <main id="main">
+  <section id="overview" aria-label="All categories"></section>
   <section id="trainings" class="target"></section>
-  <section id="desert" class="target"></section>
-  <section id="meditation" class="target"></section>
+  <div class="pair">
+    <section id="desert" class="target"></section>
+    <section id="meditation" class="target"></section>
+  </div>
   <div class="pair">
     <section id="md" class="target"></section>
     <section id="under76" class="target"></section>
@@ -199,9 +240,11 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 <div id="history" role="region" aria-labelledby="hTitle" hidden>
   <button id="back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Back</button>
   <h1 id="hTitle"></h1>
+  <p id="hStatus"></p>
   <p id="unsaved" hidden>Unsaved changes are not shown here.</p>
   <div class="tiles" id="tiles"></div>
   <div class="tiles two" id="streaks"></div>
+  <div class="legend" id="legend"></div>
   <h2>By month</h2>
   <div id="months"></div>
   <h2>By week</h2>
@@ -229,6 +272,7 @@ const YEAR = 2027, DAYS = Plan.daysInYear(YEAR);
 const KEY = '2027-targets';
 const $ = id => document.getElementById(id);
 
+// Each category's colour is set in the CSS as --accent. `brief` is the short text for half-width panels.
 const TARGETS = [
   {
     id: 'trainings', name: 'Trainings', one: 'training', many: 'trainings', target: 250, weekStreak: true,
@@ -244,6 +288,11 @@ const TARGETS = [
   {
     id: 'desert', name: 'Desert days', one: 'desert day', many: 'desert days', target: 300,
     oncePerDay: true, // a day can only count once
+    brief: {
+      rest: n => '🏖️ ' + n + (n === 1 ? ' beach day' : ' beach days'),
+      hold: when => '🏜️ Desert ' + when,
+      streak: n => '🏜️ ' + n + ' in a row',
+    },
     text: {
       rest: n => n + (n === 1 ? ' beach day' : ' beach days') + ' in the bank 🏖️',
       next: 'Next desert day by ',
@@ -257,6 +306,11 @@ const TARGETS = [
   {
     id: 'meditation', name: 'Meditation', one: 'meditation day', many: 'meditation days', target: 200, weekStreak: true,
     oncePerDay: true,
+    brief: {
+      rest: n => '🐒 ' + days(n) + ' off',
+      hold: when => '🧘 Om ' + when,
+      streak: n => '🧘 Om ' + n + ' in a row',
+    },
     text: {
       rest: n => 'Your mind may wander ' + days(n) + ' 🐒',
       next: 'Next meditation by ',
@@ -271,6 +325,8 @@ const TARGETS = [
   { id: 'md', name: 'MD', one: 'MD', target: 100, weekStreak: true, simple: true },
   { id: 'under76', name: 'Days <76', one: 'day under 76', target: 100, simple: true, oncePerDay: true },
 ];
+// The top panel: every log in every category is one point.
+const ALL = { id: 'overview', name: 'All categories', one: 'point', many: 'points', target: TARGETS.reduce((n, t) => n + t.target, 0) };
 
 // Each target is stored as a list of the dates it was logged on.
 function load() {
@@ -293,8 +349,20 @@ const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => Strin
 const days = n => n + (n === 1 ? ' day' : ' days');
 const dateOf = n => new Date(YEAR, 0, n).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-function message(t, p, doneToday) {
-  const when = offset ? (doneToday ? 'the day after' : 'that day') : (doneToday ? 'tomorrow' : 'today');
+const whenWord = doneToday => offset ? (doneToday ? 'the day after' : 'that day') : (doneToday ? 'tomorrow' : 'today');
+
+function brief(t, p, when) {
+  switch (p.state) {
+    case 'complete': return 'Done! 🏆';
+    case 'before': return 'Starts in ' + days(p.startsIn);
+    case 'over': return p.missing + ' short';
+    case 'ahead': return p.rest ? t.brief.rest(p.rest) : t.brief.hold(when);
+    case 'behind': return p.streak === 1 ? t.brief.hold(when) : t.brief.streak(p.streak);
+    case 'unreachable': return 'Can reach ' + (t.target - p.missing + p.daysLeft);
+  }
+}
+
+function message(t, p, when) {
   switch (p.state) {
     case 'complete': return ['Target reached!', 'All ' + t.target + ' ' + t.many + ' done.'];
     case 'before': return ['Starts in ' + days(p.startsIn), 'You can log from 1 January ' + YEAR + '.'];
@@ -330,17 +398,73 @@ function setOffset(n) {
   render();
 }
 
+const INFO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg>';
+const colorOf = t => getComputedStyle($(t.id)).getPropertyValue('--accent').trim();
+
+// One stack of category segments, first category at the bottom. Heights are shares of the stack.
+const stack = (parts, height) => `<div class="stack" style="height:${height}">`
+  + parts.map((n, k) => [n, k]).filter(([n]) => n).reverse()
+    .map(([n, k]) => `<i style="height:${n / parts.reduce((a, b) => a + b, 0) * 100}%;background:${colorOf(TARGETS[k])}"></i>`).join('') + '</div>';
+
+// Months and weeks for all categories together, with each category's share in `parts`.
+function combined(data) {
+  const each = TARGETS.map(t => Logs.group(data[t.id], YEAR));
+  const join = key => each[0][key].map((p, i) => {
+    const parts = each.map(g => g[key][i].count);
+    return { ...p, parts, count: parts.reduce((a, b) => a + b, 0) };
+  });
+  return { months: join('months'), weeks: join('weeks') };
+}
+
+// Share of all points; going past one target doesn't make up for another.
+const achieved = data => TARGETS.reduce((n, t) => n + Math.min(t.target, data[t.id].length), 0) / ALL.target * 100;
+
+function buildOverview() {
+  $('overview').innerHTML = `
+    <div class="ovTop"><h2><button class="info" aria-label="All categories: show history">All categories${INFO}</button></h2><span>Points per week</span></div>
+    <div class="ovBody">
+      <div class="ovStats">
+        <div><span>Year passed</span><b class="yearPct"></b><div class="bar"><i class="yearBar"></i></div></div>
+        <div><span>Achieved</span><b class="allPct"></b><div class="bar"><i class="allBar"></i></div></div>
+      </div>
+      <div class="mini" role="img"></div>
+    </div>`;
+  $('overview').querySelector('.info').onclick = () => openHistory(ALL);
+}
+
+function renderOverview(now) {
+  const q = c => $('overview').querySelector('.' + c), day = iso(now);
+  const data = Object.fromEntries(TARGETS.map(t => [t.id, offset < 0 ? draft[t.id].filter(d => d <= day) : draft[t.id]]));
+  const year = Math.max(0, Math.min(DAYS, Plan.dayOfYear(now, YEAR))) / DAYS * 100, done = achieved(data);
+  q('yearPct').textContent = year.toFixed(1) + '%';
+  q('yearBar').style.width = year + '%';
+  q('allPct').textContent = done.toFixed(1) + '%';
+  q('allBar').style.width = done + '%';
+
+  // The latest ten weeks; early in the year the coming ones are left empty.
+  const { weeks } = combined(data);
+  const last = weeks.findLastIndex(w => w.start <= day), end = Math.max(9, last);
+  const shown = weeks.slice(end - 9, end + 1), max = Math.max(10, ...shown.map(w => w.count));
+  q('mini').innerHTML = shown.map((w, i) => {
+    const h = `calc((100% - 15px) * ${w.count / max})`;
+    return `<div class="${end - 9 + i === last ? 'now' : ''}"><div class="area">${w.count ? stack(w.parts, h) : ''}`
+      + `${w.start <= day ? `<b style="bottom:${h}">${w.count}</b>` : ''}</div><small>${w.week}</small></div>`;
+  }).join('');
+  q('mini').setAttribute('aria-label', 'Points per week: ' + shown.filter(w => w.start <= day).map(w => 'week ' + w.week + ', ' + w.count).join('; '));
+}
+
 function build(t) {
   const el = $(t.id);
   el.setAttribute('aria-label', t.name);
   const name = t.name.replace('<', '&lt;');
-  const info = `<button class="info" aria-label="${name}: show history">${name}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.8"/><path d="M8 7.4v3.8M8 4.8v.01"/></svg><span class="streak"></span></button>`;
-  el.innerHTML = t.simple ? `
+  const info = `<button class="info" aria-label="${name}: show history">${name}${INFO}<span class="streak"></span></button>`;
+  el.innerHTML = t.simple || t.brief ? `
     <div>
       <h2>${info}</h2>
       <div class="count" aria-live="polite"><span class="n"></span> <small>/ ${t.target}</small><span class="weekStreak"></span></div>
     </div>
     <div class="row"><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
+    ${t.brief ? '<div class="status" aria-live="polite"></div>' : ''}
     <div class="actions">
       <button class="sub" aria-label="Remove one ${t.one}">−1</button>
       <button class="add" aria-label="Add one ${t.one}">+1</button>
@@ -355,10 +479,7 @@ function build(t) {
         <button class="add" aria-label="Add one ${t.one}">+1</button>
       </div>
     </div>
-    <div>
-      <div class="row"><span>Year</span><div class="bar"><i class="yearBar"></i></div><b class="yearPct"></b></div>
-      <div class="row"><span>${name}</span><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
-    </div>
+    <div class="row"><div class="bar"><i class="doneBar"></i></div><b class="donePct"></b></div>
     <div aria-live="polite"><div class="status"></div><div class="detail"></div></div>`;
   el.querySelector('.info').onclick = () => openHistory(t);
   el.querySelector('.add').onclick = e => {
@@ -395,10 +516,12 @@ function renderTarget(t, now) {
 
   const doneToday = logged > 0;
   const p = Plan.plan({ done: list.length, target: t.target, days: DAYS, today, doneToday });
-  q('yearPct').textContent = p.yearPct.toFixed(1) + '%';
-  q('yearBar').style.width = p.yearPct + '%';
-  [q('status').textContent, q('detail').textContent] = message(t, p, doneToday);
-  if (offset < 0) q('detail').textContent = logged ? 'Logged this day: ' + logged : 'Nothing logged this day';
+  if (t.brief) {
+    q('status').textContent = offset < 0 ? (logged ? 'Logged this day' : 'Nothing logged') : brief(t, p, whenWord(doneToday));
+  } else {
+    [q('status').textContent, q('detail').textContent] = message(t, p, whenWord(doneToday));
+    if (offset < 0) q('detail').textContent = logged ? 'Logged this day: ' + logged : 'Nothing logged this day';
+  }
   $(t.id).classList.toggle('warn', p.state === 'behind' || p.state === 'unreachable');
 }
 
@@ -408,6 +531,7 @@ function render() {
     if (offset) return setOffset(0);
   }
   const now = shownDate(), today = Plan.dayOfYear(now, YEAR);
+  renderOverview(now);
   for (const t of TARGETS) renderTarget(t, now);
   document.body.classList.toggle('preview', offset > 0);
   document.body.classList.toggle('past', offset < 0);
@@ -457,9 +581,9 @@ function burst(x, y, colors, count, reach) {
 
 function celebrate(button, number) {
   if (calm.matches) return;
-  const b = button.getBoundingClientRect(), color = getComputedStyle(button).getPropertyValue('--accent').trim();
+  const b = button.getBoundingClientRect(), color = '#ffe08a';
   const x = b.left + b.width / 2, y = b.top + b.height / 2;
-  burst(x, y, [color, '#f1f7f3'], 14, 70);
+  burst(x, y, [color, '#fff'], 14, 70);
   button.animate([{ transform: 'scale(.88)' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
   number.style.display = 'inline-block';
   number.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.25)', color }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
@@ -513,9 +637,9 @@ function chart(el, t, periods, today, o) {
   const refs = (o.labels ? '' : `<div class="ref grid" style="bottom:100%"><span>${max}</span></div>`)
     + (o.plan ? `<div class="ref plan" style="bottom:${pct(o.plan)}%"><span>Plan ${o.plan}</span></div>` : '');
   el.innerHTML = `<p class="readout" aria-live="polite"></p>
-    <div class="chart" style="--accent:${getComputedStyle($(t.id)).getPropertyValue('--accent')}">
+    <div class="chart" style="--accent:${colorOf(t)}">
       <div class="plot" tabindex="0" role="group" aria-label="${o.label}. Use the arrow keys to step through.">
-        ${periods.map(p => `<div class="col"><i style="height:${pct(p.count)}%"></i></div>`).join('')}
+        ${periods.map(p => `<div class="col">${p.parts ? stack(p.parts, pct(p.count) + '%') : `<i style="height:${pct(p.count)}%"></i>`}</div>`).join('')}
         ${refs}
       </div>
       <div class="axis" aria-hidden="true">${o.ticks.map((x, i) => `<span>${x}${o.labels && periods[i].start <= today ? `<b>${periods[i].count}</b>` : ''}</span>`).join('')}</div>
@@ -545,10 +669,18 @@ function chart(el, t, periods, today, o) {
 }
 
 function renderHistory(t) {
-  const list = JSON.parse(saved)[t.id], today = iso(new Date());
-  const { months, weeks } = Logs.group(list, YEAR);
+  const data = JSON.parse(saved), all = t === ALL, today = iso(new Date());
+  const list = all ? TARGETS.flatMap(x => data[x.id]) : data[t.id];
+  const { months, weeks } = all ? combined(data) : Logs.group(list, YEAR);
   const day = Math.max(1, Math.min(DAYS, Plan.dayOfYear(new Date(), YEAR)));
   $('hTitle').textContent = t.name;
+  $('hStatus').textContent = '';
+  if (t.text) {
+    const doneToday = list.includes(today);
+    const p = Plan.plan({ done: list.length, target: t.target, days: DAYS, today: Plan.dayOfYear(new Date(), YEAR), doneToday });
+    const [a, b] = message(t, p, doneToday ? 'tomorrow' : 'today');
+    $('hStatus').textContent = a + '\n' + b;
+  }
   $('unsaved').hidden = JSON.stringify(realDraft()) === saved;
   const round = n => Math.round(n * 10) / 10;
   const month = chart($('months'), t, months, today, {
@@ -567,6 +699,10 @@ function renderHistory(t) {
   });
   $('tiles').innerHTML = [['This week', week.count], ['This month', month.count], ['Avg. a week', round(list.length / Math.max(1, day / 7))]]
     .map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('');
+  $('streaks').hidden = all;
+  $('legend').hidden = !all;
+  $('legend').innerHTML = !all ? '' : TARGETS.map(x => `<div><i style="background:${colorOf(x)}"></i><span>${x.name.replace('<', '&lt;')}</span>`
+    + `<b>${data[x.id].length} / ${x.target}</b><span>${Math.round(data[x.id].length / x.target * 100)}%</span></div>`).join('');
   const s = Logs.streaks(list, today);
   const w = t.weekStreak && Logs.weekStreaks(list, today, YEAR);
   const tile = (icon, v, k, note) => `<div><b>${icon && icon + ' '}${v}</b>${k}<small>${note}</small></div>`;
@@ -600,8 +736,15 @@ function closeHistory() {
   $('main').inert = false;
   opener?.focus({ preventScroll: true });
 }
-$('back').onclick = () => { closeHistory(); history.back(); };
-addEventListener('popstate', closeHistory);
+// Close through the browser history, so a late "back" can't close a screen opened after it.
+let leaving = false;
+$('back').onclick = () => {
+  if (leaving) return;
+  if (!history.state?.target) return closeHistory();
+  leaving = true;
+  history.back();
+};
+addEventListener('popstate', () => { leaving = false; closeHistory(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('history').hidden) $('back').click(); });
 
 // Backup and restore. Only saved numbers are included, never unsaved taps or previews.
@@ -666,6 +809,7 @@ $('file').onchange = async () => {
 // The app can stay open in the background overnight, so recalculate on return.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 setInterval(render, 60000);
+buildOverview();
 TARGETS.forEach(build);
 render();
 
