@@ -92,13 +92,13 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 #fx i { position: absolute; display: block; }
 #fx b { position: absolute; font-size: 26px; font-weight: 800; }
 #toast {
-  position: fixed; z-index: 2; left: 20px; right: 20px; bottom: calc(82px + env(safe-area-inset-bottom));
-  padding: 16px 18px; border-radius: 18px; background: #f1f7f3; color: #0e3b34;
-  font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; box-shadow: 0 8px 30px #0008;
-  opacity: 0; transform: translateY(16px) scale(.96); visibility: hidden;
+  position: fixed; z-index: 2; top: 50%; left: 50%; width: min(340px, calc(100vw - 48px));
+  padding: 26px 22px; border-radius: 24px; background: #f1f7f3; color: #0e3b34;
+  font-size: 23px; font-weight: 700; line-height: 1.3; text-align: center; text-wrap: balance; box-shadow: 0 8px 30px #0008;
+  opacity: 0; transform: translate(-50%, -50%) scale(.8); visibility: hidden;
   transition: opacity .25s, transform .35s cubic-bezier(.2, 1.5, .4, 1), visibility 0s .35s;
 }
-#toast.show { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+#toast.show { opacity: 1; transform: translate(-50%, -50%); visibility: visible; transition-delay: 0s; }
 #history {
   position: fixed; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   background: #0b302a; padding: calc(8px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
@@ -155,6 +155,24 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
   .row { font-size: 13px; line-height: 16px; } .row + .row { margin-top: 2px; } .bar { height: 8px; }
   .status { font-size: 15px; line-height: 18px; } .detail { font-size: 12px; line-height: 15px; margin: 0; }
   footer { padding-top: 6px; } #save { height: 44px; }
+}
+/* Large iPhones on the home screen, such as the 14 Pro Max: use the extra room. */
+@media (min-width: 428px) and (min-height: 850px) {
+  section { padding: 12px 22px; }
+  .pair .target { padding-inline: 22px 16px; } .pair .target + .target { padding-inline: 16px 22px; }
+  h2 { font-size: 17px; line-height: 20px; }
+  .info svg { width: 18px; height: 18px; } .streak, .weekStreak { font-size: 15px; }
+  .count { font-size: 40px; } .count small { font-size: 20px; }
+  .add, .sub { height: 60px; border-radius: 17px; font-size: 28px; }
+  .add { width: 100px; } .sub { width: 76px; }
+  .row { grid-template-columns: 92px 1fr 58px; font-size: 15px; line-height: 19px; } .row + .row { margin-top: 5px; }
+  .pair .row { grid-template-columns: 1fr 46px; }
+  .bar { height: 12px; border-radius: 6px; } .bar i { border-radius: 6px; }
+  .status { font-size: 20px; } .detail { font-size: 15px; line-height: 18px; }
+  footer { padding-inline: 22px; } #save { height: 52px; font-size: 19px; }
+  #dayBack, #dayOn { width: 48px; font-size: 18px; } #day { width: 104px; font-size: 16px; } #day small { font-size: 13px; } #more { width: 50px; }
+  #history { padding-inline: 22px; } .plot { height: 125px; } #history h1 { margin-top: -44px; text-align: center; line-height: 44px; pointer-events: none; font-size: 24px; } #history h2 { margin-top: 20px; } .tiles div { padding: 12px; font-size: 14px; } .tiles b { font-size: 26px; } .tiles small { font-size: 13px; }
+  #toast { font-size: 26px; padding: 30px 24px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -473,7 +491,7 @@ function cheer(before) {
   toastTimer = setTimeout(hideToast, c.big ? 5000 : 3000);
   if (c.big) {
     const colors = ['#ffc857', '#8ccbff', '#d3b5ff', '#8fe3b0', '#ff9ec4'];
-    [.25, .5, .75].forEach((f, k) => setTimeout(() => burst(innerWidth * f, innerHeight * (k === 1 ? .35 : .5), colors, 26, 150), k * 160));
+    [.25, .5, .75].forEach((f, k) => setTimeout(() => burst(innerWidth * f, innerHeight * (k === 1 ? .38 : .5), colors, 28, 190), k * 160));
   }
 }
 function hideToast() { $('toast').classList.remove('show'); }
