@@ -138,7 +138,7 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 .tiles small { display: block; font-size: 12px; min-height: 16px; }
 .tiles b { display: block; font-size: 24px; line-height: 1.2; color: #f4f7f6; }
 .readout { font-size: 15px; color: #d5dfdc; margin-top: 2px; min-height: 21px; }
-.chart { position: relative; margin-top: 10px; padding: 8px 58px 0 0; }
+.chart { position: relative; margin-top: 10px; padding: 8px 36px 0 0; }
 .plot { position: relative; display: flex; height: 130px; border-bottom: 1px solid #ffffff40; touch-action: pan-y; cursor: pointer; border-radius: 4px 4px 0 0; }
 .plot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; }
@@ -162,7 +162,6 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 .axis { display: flex; font-size: 12px; color: #b4c2be; padding-top: 4px; }
 .axis span { flex: 1 1 0; min-width: 0; text-align: center; overflow: visible; white-space: nowrap; }
 .weeks .axis span { text-align: left; }
-.weeks .chart { padding-right: 0; } /* its lines have no labels: they would collide */
 #weekList { margin-top: 22px; font-size: 15px; }
 #weekList summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
 #weekList table { width: 100%; border-collapse: collapse; }
@@ -637,7 +636,7 @@ const range = w => {
 function chart(el, t, periods, today, o) {
   const max = Math.max(o.top, o.plan || 0, ...periods.map(p => p.count)), pct = v => (v / max) * 100;
   const refs = (o.labels ? '' : `<div class="ref grid" style="bottom:100%"></div>`)
-    + (o.plan ? `<div class="ref plan" style="bottom:${pct(o.plan)}%">${o.labels ? `<span>Plan ${o.plan}</span>` : ''}</div>` : '');
+    + (o.plan ? `<div class="ref plan" style="bottom:${pct(o.plan)}%"><span>${o.plan}</span></div>` : '');
   el.innerHTML = `<p class="readout" aria-live="polite"></p>
     <div class="chart" style="--accent:${colorOf(t)}">
       <div class="plot" tabindex="0" role="group" aria-label="${o.label}${o.plan ? `, plan ${o.plan}` : ''}. Use the arrow keys to step through.">
