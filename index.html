@@ -322,9 +322,10 @@ const TARGETS = [
       unreachable: p => ['200 is beyond nirvana', 'You can still reach ' + (200 - p.missing + p.daysLeft) + '.'],
     },
   },
-  // `simple` targets show the count and percentage, without a plan.
-  { id: 'md', name: 'MD', one: 'MD', target: 100, weekStreak: true, simple: true },
-  { id: 'under76', name: 'Days <76', one: 'day under 76', target: 100, simple: true, oncePerDay: true },
+  // `simple` targets show the count and percentage, without a message about the plan.
+  // The id 'md' is the name used in saved data and backups, so it must not change.
+  { id: 'md', name: 'Diet', one: 'diet log', many: 'diet logs', target: 100, weekStreak: true, simple: true },
+  { id: 'under76', name: 'Days <76', one: 'day under 76', many: 'days under 76', target: 100, simple: true, oncePerDay: true },
 ];
 // The top panel: every log in every category is one point.
 const ALL = { id: 'overview', name: 'All categories', one: 'point', many: 'points', target: TARGETS.reduce((n, t) => n + t.target, 0) };
@@ -625,7 +626,7 @@ $('toast').onclick = hideToast;
 // History screen: saved logs for one target, by month and week.
 const at = d => new Date(d + 'T12:00');
 const short = (d, o) => at(d).toLocaleDateString('en-GB', o);
-const num = (n, t) => n + ' ' + (t.simple && !t.oncePerDay ? t.name : n === 1 ? t.one : t.many || t.name);
+const num = (n, t) => n + ' ' + (n === 1 ? t.one : t.many);
 const range = w => {
   const a = { day: 'numeric' }, b = { day: 'numeric', month: 'short' };
   if (w.start === w.end) return short(w.end, b);
@@ -685,12 +686,12 @@ function renderHistory(t) {
   $('unsaved').hidden = JSON.stringify(realDraft()) === saved;
   const round = n => Math.round(n * 10) / 10;
   const month = chart($('months'), t, months, today, {
-    label: t.name + ' by month', labels: true, top: 1, plan: t.simple ? 0 : round(t.target / 12),
+    label: t.name + ' by month', labels: true, top: 1, plan: round(t.target / 12),
     name: p => short(p.start, { month: 'long' }), ticks: months.map(p => short(p.start, { month: 'narrow' })),
   });
   let lastMonth = '';
   const week = chart($('weeks'), t, weeks, today, {
-    label: t.name + ' by week', top: 7, plan: t.simple ? 0 : round(t.target / DAYS * 7),
+    label: t.name + ' by week', top: 7, plan: round(t.target / DAYS * 7),
     name: p => 'Week ' + p.week + ', ' + range(p),
     ticks: weeks.map(p => {
       const m = p.end.slice(0, 7), first = m !== lastMonth;
