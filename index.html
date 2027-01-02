@@ -162,6 +162,7 @@ dialog button { display: block; width: 100%; height: 50px; margin-top: 12px; bor
 .axis { display: flex; font-size: 12px; color: #b4c2be; padding-top: 4px; }
 .axis span { flex: 1 1 0; min-width: 0; text-align: center; overflow: visible; white-space: nowrap; }
 .weeks .axis span { text-align: left; }
+.weeks .chart { padding-right: 0; } /* its lines have no labels: they would collide */
 #weekList { margin-top: 22px; font-size: 15px; }
 #weekList summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
 #weekList table { width: 100%; border-collapse: collapse; }
@@ -635,11 +636,11 @@ const range = w => {
 // periods: { start, end, count }; o: { name(p), ticks, plan, top, labels }
 function chart(el, t, periods, today, o) {
   const max = Math.max(o.top, o.plan || 0, ...periods.map(p => p.count)), pct = v => (v / max) * 100;
-  const refs = (o.labels ? '' : `<div class="ref grid" style="bottom:100%"><span>${max}</span></div>`)
-    + (o.plan ? `<div class="ref plan" style="bottom:${pct(o.plan)}%"><span>Plan ${o.plan}</span></div>` : '');
+  const refs = (o.labels ? '' : `<div class="ref grid" style="bottom:100%"></div>`)
+    + (o.plan ? `<div class="ref plan" style="bottom:${pct(o.plan)}%">${o.labels ? `<span>Plan ${o.plan}</span>` : ''}</div>` : '');
   el.innerHTML = `<p class="readout" aria-live="polite"></p>
     <div class="chart" style="--accent:${colorOf(t)}">
-      <div class="plot" tabindex="0" role="group" aria-label="${o.label}. Use the arrow keys to step through.">
+      <div class="plot" tabindex="0" role="group" aria-label="${o.label}${o.plan ? `, plan ${o.plan}` : ''}. Use the arrow keys to step through.">
         ${periods.map(p => `<div class="col">${p.parts ? stack(p.parts, pct(p.count) + '%') : `<i style="height:${pct(p.count)}%"></i>`}</div>`).join('')}
         ${refs}
       </div>
